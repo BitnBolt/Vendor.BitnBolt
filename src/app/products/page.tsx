@@ -55,6 +55,7 @@ function ProductsContent() {
   const [publishedFilter, setPublishedFilter] = useState<string>(searchParams.get('isPublished') || '');
   const [sortBy, setSortBy] = useState(searchParams.get('sortBy') || 'createdAt');
   const [sortOrder, setSortOrder] = useState(searchParams.get('sortOrder') || 'desc');
+  const [importing, setImporting] = useState(false);
 
   const fetchProducts = useCallback(async (page = 1) => {
     try {
@@ -190,27 +191,130 @@ function ProductsContent() {
   return (
     <div className="p-6">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Products</h1>
-        <button
-          onClick={() => router.push('/products/add')}
-          className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2"
-        >
-          <svg
-            className="w-5 h-5"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const csv = [
+                'name,description,category,brand,basePrice,stock,imageUrl,weightGrams,lengthCm,widthCm,heightCm,minimumOrderQuantity',
+                '"Sample Sensor","Demo product for CSV import",Sensors,BitnBolt,199,10,https://example.com/image.jpg,250,10,8,3,1',
+              ].join('\n');
+              const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'bitnbolt-product-import-template.csv';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+            className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm"
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+            CSV template
+          </button>
+          <label className="px-4 py-2 border border-indigo-200 text-indigo-700 rounded-lg hover:bg-indigo-50 text-sm cursor-pointer">
+            {importing ? 'Importing…' : 'Import CSV'}
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              disabled={importing}
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                event.target.value = '';
+                if (!file) return;
+                try {
+                  setImporting(true);
+                  const text = await file.text();
+                  const lines = text
+                    .split(/\r?\n/)
+                    .map((l) => l.trim())
+                    .filter(Boolean);
+                  if (lines.length < 2) {
+                    toast.error('CSV needs a header and at least one row');
+                    return;
+                  }
+                  const headers = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
+                  const rows = lines.slice(1).map((line) => {
+                    const cols: string[] = [];
+                    let current = '';
+                    let inQuotes = false;
+                    for (let i = 0; i < line.length; i++) {
+                      const ch = line[i];
+                      if (ch === '"') {
+                        inQuotes = !inQuotes;
+                        continue;
+                      }
+                      if (ch === ',' && !inQuotes) {
+                        cols.push(current.trim());
+                        current = '';
+                        continue;
+                      }
+                      current += ch;
+                    }
+                    cols.push(current.trim());
+                    const row: Record<string, string> = {};
+                    headers.forEach((header, idx) => {
+                      row[header] = (cols[idx] || '').replace(/^"|"$/g, '');
+                    });
+                    return row;
+                  });
+
+                  const token = localStorage.getItem('vendorToken');
+                  const res = await fetch(
+                    `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/bulk`,
+                    {
+                      method: 'POST',
+                      headers: {
+                        Authorization: `Bearer ${token}`,
+                        'Content-Type': 'application/json',
+                      },
+                      body: JSON.stringify({ rows }),
+                    }
+                  );
+                  const data = await res.json();
+                  if (!res.ok) {
+                    throw new Error(data.message || 'Import failed');
+                  }
+                  toast.success(`Imported ${data.created} draft(s); ${data.failed} failed`);
+                  if (data.failed > 0 && Array.isArray(data.results)) {
+                    const firstError = data.results.find(
+                      (r: { success: boolean; message: string; row: number }) => !r.success
+                    );
+                    if (firstError) {
+                      toast.error(`Row ${firstError.row}: ${firstError.message}`);
+                    }
+                  }
+                  fetchProducts(1);
+                } catch (err) {
+                  toast.error(err instanceof Error ? err.message : 'Import failed');
+                } finally {
+                  setImporting(false);
+                }
+              }}
             />
-          </svg>
-          Add Product
-        </button>
+          </label>
+          <button
+            onClick={() => router.push('/products/add')}
+            className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 flex items-center gap-2"
+          >
+            <svg
+              className="w-5 h-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+              />
+            </svg>
+            Add Product
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
