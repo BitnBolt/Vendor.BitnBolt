@@ -250,8 +250,13 @@ export default function ProfilePage() {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('vendorToken');
-    router.push('/auth/signin');
+    try {
+      localStorage.removeItem('vendorToken');
+      sessionStorage.removeItem('vendorToken');
+    } catch {
+      // ignore storage errors
+    }
+    router.replace('/auth/signin');
   };
 
   // Email verification function

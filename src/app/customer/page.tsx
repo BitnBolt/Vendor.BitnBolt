@@ -77,10 +77,6 @@ export default function CustomerPage() {
           <h1 className="text-2xl font-bold text-gray-900">Customers</h1>
           <p className="text-gray-500">See who buys from you and how often they return</p>
         </div>
-        <div className="flex gap-3">
-          <button className="px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-600 hover:bg-gray-50">Export CSV</button>
-          <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700">Send Campaign</button>
-        </div>
       </div>
 
       {error && (

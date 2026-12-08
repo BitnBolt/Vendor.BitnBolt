@@ -17,8 +17,14 @@ export function useAuth() {
   }, [router]);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('vendorToken');
-    router.push('/auth/signin');
+    try {
+      localStorage.removeItem('vendorToken');
+      sessionStorage.removeItem('vendorToken');
+    } catch {
+      // ignore storage errors
+    }
+    setIsAuthenticated(false);
+    router.replace('/auth/signin');
   }, [router]);
 
   const getAuthHeaders = useCallback(() => {
