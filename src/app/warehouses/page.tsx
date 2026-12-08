@@ -3,8 +3,17 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 
-interface PickupAddress {
-  addressType: 'primary' | 'secondary' | 'warehouse';
+type AddressType = 'primary' | 'secondary' | 'warehouse';
+
+interface WarehouseProviders {
+  shiprocket?: { pickupLocationCode?: string; pickupId?: string };
+  delhivery?: { warehouseName?: string; warehouseId?: string };
+}
+
+interface Warehouse {
+  _id: string;
+  label: string;
+  addressType: AddressType;
   buildingNumber: string;
   streetName: string;
   city: string;
@@ -12,10 +21,14 @@ interface PickupAddress {
   postalCode: string;
   country: string;
   landmark?: string;
+  isDefault: boolean;
+  isActive: boolean;
+  providers?: WarehouseProviders;
 }
 
-interface PickupAddressFormData {
-  addressType: 'primary' | 'secondary' | 'warehouse';
+interface WarehouseFormData {
+  label: string;
+  addressType: AddressType;
   buildingNumber: string;
   streetName: string;
   city: string;
@@ -23,29 +36,266 @@ interface PickupAddressFormData {
   postalCode: string;
   country: string;
   landmark: string;
+  isDefault: boolean;
+}
+
+const EMPTY_FORM: WarehouseFormData = {
+  label: '',
+  addressType: 'warehouse',
+  buildingNumber: '',
+  streetName: '',
+  city: '',
+  state: '',
+  postalCode: '',
+  country: 'India',
+  landmark: '',
+  isDefault: false,
+};
+
+function authHeaders(extra: Record<string, string> = {}) {
+  const token = localStorage.getItem('vendorToken');
+  return {
+    Authorization: `Bearer ${token}`,
+    ...extra,
+  };
+}
+
+function formFromWarehouse(warehouse: Warehouse): WarehouseFormData {
+  return {
+    label: warehouse.label || '',
+    addressType: warehouse.addressType || 'warehouse',
+    buildingNumber: warehouse.buildingNumber || '',
+    streetName: warehouse.streetName || '',
+    city: warehouse.city || '',
+    state: warehouse.state || '',
+    postalCode: warehouse.postalCode || '',
+    country: warehouse.country || 'India',
+    landmark: warehouse.landmark || '',
+    isDefault: warehouse.isDefault,
+  };
+}
+
+function payloadFromForm(form: WarehouseFormData) {
+  return {
+    label: form.label.trim() || undefined,
+    addressType: form.addressType,
+    buildingNumber: form.buildingNumber.trim(),
+    streetName: form.streetName.trim(),
+    city: form.city.trim(),
+    state: form.state.trim(),
+    postalCode: form.postalCode.trim(),
+    country: form.country.trim(),
+    landmark: form.landmark.trim() || undefined,
+    isDefault: form.isDefault,
+  };
+}
+
+function WarehouseFormFields({
+  formData,
+  onChange,
+  showDefaultToggle,
+}: {
+  formData: WarehouseFormData;
+  onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => void;
+  showDefaultToggle: boolean;
+}) {
+  const fieldClass =
+    'w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent';
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Label</label>
+        <input
+          type="text"
+          name="label"
+          value={formData.label}
+          onChange={onChange}
+          className={fieldClass}
+          placeholder="e.g., Mumbai Hub"
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Address Type *</label>
+        <select
+          name="addressType"
+          value={formData.addressType}
+          onChange={onChange}
+          className={fieldClass}
+          required
+        >
+          <option value="warehouse">Warehouse</option>
+          <option value="primary">Primary Address</option>
+          <option value="secondary">Secondary Address</option>
+        </select>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Building/House Number *</label>
+        <input
+          type="text"
+          name="buildingNumber"
+          value={formData.buildingNumber}
+          onChange={onChange}
+          className={fieldClass}
+          placeholder="e.g., 123, A-15"
+          required
+        />
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Street Name *</label>
+        <input
+          type="text"
+          name="streetName"
+          value={formData.streetName}
+          onChange={onChange}
+          className={fieldClass}
+          placeholder="e.g., Main Street, Industrial Area"
+          required
+        />
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">City *</label>
+          <input
+            type="text"
+            name="city"
+            value={formData.city}
+            onChange={onChange}
+            className={fieldClass}
+            placeholder="e.g., Mumbai"
+            required
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">State *</label>
+          <input
+            type="text"
+            name="state"
+            value={formData.state}
+            onChange={onChange}
+            className={fieldClass}
+            placeholder="e.g., Maharashtra"
+            required
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Postal Code *</label>
+          <input
+            type="text"
+            name="postalCode"
+            value={formData.postalCode}
+            onChange={onChange}
+            className={fieldClass}
+            placeholder="e.g., 400001"
+            required
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-1">Country *</label>
+          <input
+            type="text"
+            name="country"
+            value={formData.country}
+            onChange={onChange}
+            className={fieldClass}
+            placeholder="e.g., India"
+            required
+          />
+        </div>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-1">Landmark (Optional)</label>
+        <input
+          type="text"
+          name="landmark"
+          value={formData.landmark}
+          onChange={onChange}
+          className={fieldClass}
+          placeholder="e.g., Near Metro Station"
+        />
+      </div>
+
+      {showDefaultToggle && (
+        <label className="flex items-center gap-2 text-sm text-gray-700">
+          <input
+            type="checkbox"
+            name="isDefault"
+            checked={formData.isDefault}
+            onChange={onChange}
+            className="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+          />
+          Set as default pickup
+        </label>
+      )}
+    </div>
+  );
+}
+
+function ProviderBadges({ providers }: { providers?: WarehouseProviders }) {
+  const shiprocket = providers?.shiprocket;
+  const delhivery = providers?.delhivery;
+  if (!shiprocket && !delhivery) return null;
+
+  return (
+    <div className="flex flex-wrap gap-1.5 mt-2">
+      {shiprocket && (
+        <span className="px-2 py-0.5 text-xs font-medium bg-sky-100 text-sky-800 rounded-full">
+          Shiprocket
+          {shiprocket.pickupLocationCode ? ` · ${shiprocket.pickupLocationCode}` : ''}
+        </span>
+      )}
+      {delhivery && (
+        <span className="px-2 py-0.5 text-xs font-medium bg-amber-100 text-amber-800 rounded-full">
+          Delhivery
+          {delhivery.warehouseName ? ` · ${delhivery.warehouseName}` : ''}
+        </span>
+      )}
+    </div>
+  );
 }
 
 export default function WarehousesPage() {
   const router = useRouter();
-  const [pickupAddress, setPickupAddress] = useState<PickupAddress | null>(null);
-  const [hasPickupAddress, setHasPickupAddress] = useState(false);
+  const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState({ type: '', content: '' });
+  const [formData, setFormData] = useState<WarehouseFormData>(EMPTY_FORM);
+  const [editFormData, setEditFormData] = useState<WarehouseFormData>(EMPTY_FORM);
 
-  const [formData, setFormData] = useState<PickupAddressFormData>({
-    addressType: 'warehouse',
-    buildingNumber: '',
-    streetName: '',
-    city: '',
-    state: '',
-    postalCode: '',
-    country: '',
-    landmark: '',
-  });
+  const activeWarehouses = warehouses.filter((w) => w.isActive !== false);
+  const hasWarehouses = activeWarehouses.length > 0;
 
-  const checkSessionAndLoadPickupAddress = useCallback(async () => {
+  const loadWarehouses = useCallback(async () => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/warehouses`, {
+        credentials: 'include',
+        headers: authHeaders(),
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+        setWarehouses(data.data?.warehouses || []);
+      } else {
+        setMessage({ type: 'error', content: data.message || 'Failed to load warehouses' });
+      }
+    } catch {
+      setMessage({ type: 'error', content: 'An error occurred while loading warehouses' });
+    }
+  }, []);
+
+  const checkSessionAndLoad = useCallback(async () => {
     try {
       const token = localStorage.getItem('vendorToken');
 
@@ -56,8 +306,8 @@ export default function WarehousesPage() {
 
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/session`, {
         credentials: 'include',
-                headers: {
-          'Authorization': `Bearer ${token}`,
+        headers: {
+          Authorization: `Bearer ${token}`,
         },
       });
 
@@ -67,7 +317,7 @@ export default function WarehousesPage() {
         return;
       }
 
-      await loadPickupAddress();
+      await loadWarehouses();
     } catch (error) {
       console.error('Session check error:', error);
       localStorage.removeItem('vendorToken');
@@ -75,404 +325,406 @@ export default function WarehousesPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [router]);
-  useEffect(() => {
-    checkSessionAndLoadPickupAddress();
-  }, [checkSessionAndLoadPickupAddress]);
+  }, [router, loadWarehouses]);
 
-  // Auto-show form if no pickup address is set
   useEffect(() => {
-    if (!isLoading && !hasPickupAddress) {
+    checkSessionAndLoad();
+  }, [checkSessionAndLoad]);
+
+  useEffect(() => {
+    if (!isLoading && !hasWarehouses) {
       setShowAddForm(true);
     }
-  }, [isLoading, hasPickupAddress]);
+  }, [isLoading, hasWarehouses]);
 
-
-  const loadPickupAddress = async () => {
-    try {
-      const token = localStorage.getItem('vendorToken');
-      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/warehouses`, {
-        credentials: 'include',
-                headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-      if (response.ok) {
-        setPickupAddress(data.data.pickupAddress);
-        setHasPickupAddress(data.data.hasPickupAddress);
-      } else {
-        setMessage({ type: 'error', content: data.message || 'Failed to load pickup address' });
-      }
-    } catch {
-      setMessage({ type: 'error', content: 'An error occurred while loading pickup address' });
-    }
-  };
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({
+  const handleFormChange = (
+    setter: React.Dispatch<React.SetStateAction<WarehouseFormData>>
+  ) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value, type } = e.target;
+    const checked = (e.target as HTMLInputElement).checked;
+    setter((prev) => ({
       ...prev,
-      [name]: value,
+      [name]: type === 'checkbox' ? checked : value,
     }));
   };
 
-  const resetForm = () => {
-    setFormData({
-      addressType: 'warehouse',
-      buildingNumber: '',
-      streetName: '',
-      city: '',
-      state: '',
-      postalCode: '',
-      country: '',
-      landmark: '',
-    });
-    setShowAddForm(false);
+  const resetAddForm = () => {
+    setFormData(EMPTY_FORM);
+    if (hasWarehouses) setShowAddForm(false);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const startEdit = (warehouse: Warehouse) => {
+    setEditingId(warehouse._id);
+    setEditFormData(formFromWarehouse(warehouse));
+    setShowAddForm(false);
+    setMessage({ type: '', content: '' });
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditFormData(EMPTY_FORM);
+  };
+
+  const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     setMessage({ type: '', content: '' });
 
     try {
-      const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/warehouses`, {
         method: 'POST',
         credentials: 'include',
-                headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify(formData),
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(payloadFromForm(formData)),
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        setMessage({ type: 'success', content: data.message });
-        resetForm();
-        await loadPickupAddress();
+        setMessage({ type: 'success', content: data.message || 'Warehouse saved successfully' });
+        setWarehouses(data.data?.warehouses || []);
+        setFormData(EMPTY_FORM);
+        setShowAddForm(false);
       } else {
-        setMessage({ type: 'error', content: data.message || 'Failed to save pickup address' });
+        setMessage({ type: 'error', content: data.message || 'Failed to save warehouse' });
       }
     } catch {
-      setMessage({ type: 'error', content: 'An error occurred while saving pickup address' });
+      setMessage({ type: 'error', content: 'An error occurred while saving warehouse' });
     } finally {
       setIsSubmitting(false);
     }
   };
 
+  const handleUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingId) return;
+    setIsSubmitting(true);
+    setMessage({ type: '', content: '' });
+
+    try {
+      const payload = payloadFromForm(editFormData);
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/warehouses`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          warehouseId: editingId,
+          ...payload,
+          ...(payload.isDefault ? { setDefault: true } : {}),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessage({ type: 'success', content: data.message || 'Warehouse updated' });
+        setWarehouses(data.data?.warehouses || []);
+        cancelEdit();
+      } else {
+        setMessage({ type: 'error', content: data.message || 'Failed to update warehouse' });
+      }
+    } catch {
+      setMessage({ type: 'error', content: 'An error occurred while updating warehouse' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleSetDefault = async (warehouseId: string) => {
+    setBusyId(warehouseId);
+    setMessage({ type: '', content: '' });
+
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/warehouses`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({ warehouseId, setDefault: true }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessage({ type: 'success', content: data.message || 'Default warehouse updated' });
+        setWarehouses(data.data?.warehouses || []);
+      } else {
+        setMessage({ type: 'error', content: data.message || 'Failed to set default warehouse' });
+      }
+    } catch {
+      setMessage({ type: 'error', content: 'An error occurred while setting default warehouse' });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = async (warehouse: Warehouse) => {
+    const confirmed = window.confirm(
+      `Remove “${warehouse.label || warehouse.city}”? It will be deactivated and will no longer be used for new pickups.`
+    );
+    if (!confirmed) return;
+
+    setBusyId(warehouse._id);
+    setMessage({ type: '', content: '' });
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/warehouses?warehouseId=${encodeURIComponent(warehouse._id)}`,
+        {
+          method: 'DELETE',
+          credentials: 'include',
+          headers: authHeaders(),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setMessage({ type: 'success', content: data.message || 'Warehouse removed' });
+        setWarehouses(data.data?.warehouses || []);
+        if (editingId === warehouse._id) cancelEdit();
+      } else {
+        setMessage({ type: 'error', content: data.message || 'Failed to remove warehouse' });
+      }
+    } catch {
+      setMessage({ type: 'error', content: 'An error occurred while removing warehouse' });
+    } finally {
+      setBusyId(null);
+    }
+  };
 
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-50 to-purple-50">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-indigo-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading pickup address...</p>
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-indigo-600 mx-auto mb-4" />
+          <p className="text-gray-600">Loading warehouses...</p>
         </div>
       </div>
     );
   }
 
+  const addForm = (
+    <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
+      <div className="bg-gradient-to-r from-indigo-50 to-purple-50 px-4 py-3 border-b border-indigo-200">
+        <h3 className="text-xl font-semibold text-indigo-800">
+          {hasWarehouses ? 'Add warehouse' : 'Add your first warehouse'}
+        </h3>
+        <p className="text-indigo-600 text-sm">
+          {hasWarehouses
+            ? 'Add another pickup location for order fulfillment'
+            : 'Set a pickup address to start receiving orders'}
+        </p>
+      </div>
+
+      <form onSubmit={handleCreate} className="p-3 sm:p-4 space-y-4">
+        <WarehouseFormFields
+          formData={formData}
+          onChange={handleFormChange(setFormData)}
+          showDefaultToggle={hasWarehouses}
+        />
+
+        <div className="flex flex-col sm:flex-row gap-3 pt-1">
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg hover:from-indigo-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 text-sm font-medium"
+          >
+            {isSubmitting ? (
+              <>
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                <span>Saving...</span>
+              </>
+            ) : (
+              <span>{hasWarehouses ? 'Add warehouse' : 'Save warehouse'}</span>
+            )}
+          </button>
+          {hasWarehouses && (
+            <button
+              type="button"
+              onClick={resetAddForm}
+              className="px-4 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm"
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
       <div className="max-w-6xl mx-auto">
-        {/* Header */}
         <div className="mb-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
             <div>
               <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                Pickup Address
+                Warehouses
               </h1>
               <p className="text-gray-600 mt-1 text-sm">
-                {hasPickupAddress
-                  ? 'Your pickup address for order fulfillment'
-                  : 'Set your pickup address to start receiving orders'
-                }
+                {hasWarehouses
+                  ? 'Manage pickup locations for order fulfillment'
+                  : 'Add a pickup location to start receiving orders'}
               </p>
             </div>
+            {hasWarehouses && !showAddForm && (
+              <button
+                type="button"
+                onClick={() => {
+                  cancelEdit();
+                  setShowAddForm(true);
+                  setMessage({ type: '', content: '' });
+                }}
+                className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg text-sm font-medium hover:from-indigo-700 hover:to-purple-700"
+              >
+                Add warehouse
+              </button>
+            )}
           </div>
         </div>
 
         {message.content && (
-          <div className={`mb-4 p-3 rounded-lg shadow-sm transform transition-all duration-300 ${message.type === 'success'
-              ? 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 text-green-700'
-              : 'bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 text-red-700'
-            }`}>
-            <div className="flex items-center">
-              {message.type === 'success' ? (
-                <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                </svg>
-              ) : (
-                <svg className="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                </svg>
-              )}
-              {message.content}
-            </div>
+          <div
+            className={`mb-4 p-3 rounded-lg shadow-sm ${
+              message.type === 'success'
+                ? 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 text-green-700'
+                : 'bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 text-red-700'
+            }`}
+          >
+            {message.content}
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          {/* Left Column - Pickup Address Form */}
-          {showAddForm && (
-            <div className="lg:col-span-1 order-2 lg:order-1">
-              <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
-                <div className="bg-gradient-to-r from-indigo-50 to-purple-50 px-4 py-3 border-b border-indigo-200">
-                  <h3 className="text-lg sm:text-xl font-semibold text-indigo-800">
-                    Set Pickup Address
-                  </h3>
-                  <p className="text-indigo-600 text-sm">
-                    Required to start receiving orders
-                  </p>
-                </div>
-
-                <form onSubmit={handleSubmit} className="p-3 sm:p-4 space-y-4">
-                  {/* Address Type */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Address Type *
-                    </label>
-                    <select
-                      name="addressType"
-                      value={formData.addressType}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-                      required
-                    >
-                      <option value="warehouse">Warehouse</option>
-                      <option value="primary">Primary Address</option>
-                      <option value="secondary">Secondary Address</option>
-                    </select>
-                  </div>
-
-                  {/* Building Number */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Building/House Number *
-                    </label>
-                    <input
-                      type="text"
-                      name="buildingNumber"
-                      value={formData.buildingNumber}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-                      placeholder="e.g., 123, A-15"
-                      required
-                    />
-                  </div>
-
-                  {/* Street Name */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Street Name *
-                    </label>
-                    <input
-                      type="text"
-                      name="streetName"
-                      value={formData.streetName}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-                      placeholder="e.g., Main Street, Industrial Area"
-                      required
-                    />
-                  </div>
-
-                  {/* City */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      City *
-                    </label>
-                    <input
-                      type="text"
-                      name="city"
-                      value={formData.city}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-                      placeholder="e.g., Mumbai, Delhi"
-                      required
-                    />
-                  </div>
-
-                  {/* State */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      State *
-                    </label>
-                    <input
-                      type="text"
-                      name="state"
-                      value={formData.state}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-                      placeholder="e.g., Maharashtra, Delhi"
-                      required
-                    />
-                  </div>
-
-                  {/* Postal Code */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Postal Code *
-                    </label>
-                    <input
-                      type="text"
-                      name="postalCode"
-                      value={formData.postalCode}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-                      placeholder="e.g., 400001"
-                      required
-                    />
-                  </div>
-
-                  {/* Country */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Country *
-                    </label>
-                    <input
-                      type="text"
-                      name="country"
-                      value={formData.country}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-                      placeholder="e.g., India"
-                      required
-                    />
-                  </div>
-
-                  {/* Landmark */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
-                      Landmark (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      name="landmark"
-                      value={formData.landmark}
-                      onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-200"
-                      placeholder="e.g., Near Metro Station, Behind Mall"
-                    />
-                  </div>
-
-
-                  {/* Action Buttons */}
-                  <div className="flex flex-col sm:flex-row gap-3 pt-4">
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="flex-1 flex items-center justify-center space-x-2 px-4 sm:px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50 transition-all duration-200 shadow-lg"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                          <span>Saving...</span>
-                        </>
-                      ) : (
-                        <>
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                          </svg>
-                          <span>Set Pickup Address</span>
-                        </>
-                      )}
-                    </button>
-                    {hasPickupAddress && (
-                      <button
-                        type="button"
-                        onClick={resetForm}
-                        className="px-4 sm:px-6 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200"
-                      >
-                        Cancel
-                      </button>
-                    )}
-                  </div>
-                </form>
-              </div>
-            </div>
-          )}
-
-          {/* Right Column - Pickup Address Display */}
-          <div className={`${showAddForm ? 'lg:col-span-2' : 'lg:col-span-3'} order-1 lg:order-2`}>
-            <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-4 py-3 border-b border-gray-200">
-                <h3 className="text-lg sm:text-xl font-semibold text-gray-800">Your Pickup Address</h3>
+        {!hasWarehouses ? (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+            <div>{addForm}</div>
+            <div className="bg-white rounded-xl shadow border border-gray-100 p-3 sm:p-4 flex items-center">
+              <div>
+                <h3 className="text-xl font-semibold text-gray-800 mb-1">No warehouses yet</h3>
                 <p className="text-gray-600 text-sm">
-                  {hasPickupAddress ? 'Pickup address is configured' : 'No pickup address set'}
+                  Add a pickup address so orders can be fulfilled from this location. You can add more warehouses and change the default anytime.
                 </p>
-              </div>
-
-              <div className="p-3 sm:p-4">
-                {!hasPickupAddress ? (
-                  <div className="text-center py-6">
-                    <div className="w-12 h-12 sm:w-16 sm:h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <svg className="w-6 h-6 sm:w-8 sm:h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                      </svg>
-                    </div>
-                    <h3 className="text-base sm:text-lg font-medium text-amber-800 mb-2">Pickup Address Required</h3>
-                    <p className="text-amber-600 mb-4 sm:mb-6 text-sm sm:text-base">
-                      You must set a pickup address before you can receive orders. Please fill out the form on the left.
-                    </p>
-                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-left">
-                      <p className="text-sm text-amber-700">
-                        <strong>Note:</strong> Once set, your pickup address cannot be modified. Please ensure all details are correct.
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="p-3 sm:p-4 border border-indigo-200 bg-indigo-50 rounded-lg">
-                    <div className="flex items-start justify-between mb-4">
-                      <div>
-                        <h4 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">
-                          {pickupAddress?.addressType}
-                        </h4>
-                        <div className="flex items-center gap-2">
-                          <span className="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full">
-                            {pickupAddress?.addressType}
-                          </span>
-                          <span className="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full">
-                            Active
-                          </span>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-sm text-gray-500">Pickup Address</p>
-                        <p className="text-xs text-gray-400">Cannot be modified once set</p>
-                      </div>
-                    </div>
-
-                    <div className="text-gray-600 space-y-2 text-sm sm:text-base">
-                      <p className="flex items-start">
-                        <svg className="w-4 h-4 mr-2 mt-0.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        {pickupAddress?.buildingNumber}, {pickupAddress?.streetName}
-                      </p>
-                      <p className="ml-6">
-                        {pickupAddress?.city}, {pickupAddress?.state} {pickupAddress?.postalCode}
-                      </p>
-                      <p className="ml-6">{pickupAddress?.country}</p>
-                      {pickupAddress?.landmark && (
-                        <p className="ml-6 text-xs sm:text-sm text-gray-500">
-                          Near: {pickupAddress.landmark}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
           </div>
-        </div>
+        ) : (
+          <div className={`grid grid-cols-1 ${showAddForm ? 'lg:grid-cols-3' : ''} gap-3`}>
+            {showAddForm && <div className="lg:col-span-1">{addForm}</div>}
+
+            <div className={showAddForm ? 'lg:col-span-2' : ''}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {activeWarehouses.map((warehouse) => {
+                  const isEditing = editingId === warehouse._id;
+                  const isBusy = busyId === warehouse._id;
+
+                  return (
+                    <div
+                      key={warehouse._id}
+                      className={`bg-white rounded-xl shadow border overflow-hidden ${
+                        warehouse.isDefault ? 'border-indigo-200' : 'border-gray-100'
+                      }`}
+                    >
+                      <div className="p-3 sm:p-4">
+                        {isEditing ? (
+                          <form onSubmit={handleUpdate} className="space-y-4">
+                            <h4 className="text-xl font-semibold text-gray-900">Edit warehouse</h4>
+                            <WarehouseFormFields
+                              formData={editFormData}
+                              onChange={handleFormChange(setEditFormData)}
+                              showDefaultToggle={!warehouse.isDefault}
+                            />
+                            <div className="flex flex-col sm:flex-row gap-3">
+                              <button
+                                type="submit"
+                                disabled={isSubmitting}
+                                className="flex-1 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg text-sm font-medium disabled:opacity-50"
+                              >
+                                {isSubmitting ? 'Saving...' : 'Save changes'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={cancelEdit}
+                                className="px-4 py-2.5 border border-gray-300 text-gray-700 rounded-lg text-sm"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <>
+                            <div className="flex items-start justify-between gap-3 mb-2">
+                              <div>
+                                <h4 className="text-xl font-semibold text-gray-900">
+                                  {warehouse.label || `${warehouse.city} Pickup`}
+                                </h4>
+                                <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                                  <span className="px-2 py-0.5 text-xs font-medium bg-blue-100 text-blue-800 rounded-full capitalize">
+                                    {warehouse.addressType}
+                                  </span>
+                                  {warehouse.isDefault && (
+                                    <span className="px-2 py-0.5 text-xs font-medium bg-indigo-100 text-indigo-800 rounded-full">
+                                      Default
+                                    </span>
+                                  )}
+                                  <span className="px-2 py-0.5 text-xs font-medium bg-green-100 text-green-800 rounded-full">
+                                    Active
+                                  </span>
+                                </div>
+                                <ProviderBadges providers={warehouse.providers} />
+                              </div>
+                            </div>
+
+                            <div className="text-gray-600 text-sm space-y-0.5 mb-3">
+                              <p>
+                                {warehouse.buildingNumber}, {warehouse.streetName}
+                              </p>
+                              <p>
+                                {warehouse.city}, {warehouse.state} {warehouse.postalCode}
+                              </p>
+                              <p>{warehouse.country}</p>
+                              {warehouse.landmark && (
+                                <p className="text-gray-500">Near: {warehouse.landmark}</p>
+                              )}
+                            </div>
+
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => startEdit(warehouse)}
+                                className="px-3 py-1.5 text-sm border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
+                              >
+                                Edit
+                              </button>
+                              {!warehouse.isDefault && (
+                                <button
+                                  type="button"
+                                  disabled={isBusy}
+                                  onClick={() => handleSetDefault(warehouse._id)}
+                                  className="px-3 py-1.5 text-sm border border-indigo-200 text-indigo-700 rounded-lg hover:bg-indigo-50 disabled:opacity-50"
+                                >
+                                  {isBusy ? 'Updating...' : 'Set as default'}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                disabled={isBusy}
+                                onClick={() => handleDelete(warehouse)}
+                                className="px-3 py-1.5 text-sm border border-red-200 text-red-700 rounded-lg hover:bg-red-50 disabled:opacity-50"
+                              >
+                                {isBusy ? 'Removing...' : 'Delete'}
+                              </button>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
-} 
+}

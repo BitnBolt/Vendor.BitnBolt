@@ -312,7 +312,7 @@ export default function OrderDetailPage() {
         return;
       }
       
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3000'}/api/vendor/orders/${orderId}/shiprocket`, {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3000'}/api/vendor/orders/${orderId}/ship`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
