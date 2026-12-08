@@ -49,10 +49,10 @@ export default function VendorSupportPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Support</h1>
+          <h1 className="text-xl font-bold text-gray-900">Support</h1>
           <p className="text-gray-500 text-sm">Buyer disputes tied to your orders</p>
         </div>
         <select
@@ -77,16 +77,16 @@ export default function VendorSupportPage() {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-xl p-10 text-center text-gray-500">Loading tickets...</div>
+        <div className="bg-white rounded-lg p-6 text-center text-gray-500">Loading tickets...</div>
       ) : tickets.length === 0 ? (
-        <div className="bg-white rounded-xl p-10 text-center text-gray-500">No support tickets yet.</div>
+        <div className="bg-white rounded-lg p-6 text-center text-gray-500">No support tickets yet.</div>
       ) : (
         <div className="space-y-3">
           {tickets.map((ticket) => (
             <Link
               key={ticket.ticketId}
               href={`/support/${ticket.ticketId}`}
-              className="block bg-white rounded-xl border border-gray-100 p-4 hover:border-indigo-200"
+              className="block bg-white rounded-lg border border-gray-100 p-3.5 hover:border-indigo-200"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>

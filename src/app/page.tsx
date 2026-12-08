@@ -123,13 +123,13 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="p-6">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-gray-900">Welcome back, {vendor.seller_name}!</h1>
-        <p className="text-gray-600 mt-2">Manage your products, orders, and business</p>
+    <div>
+      <div className="mb-4">
+        <h1 className="text-xl font-bold text-gray-900">Welcome back, {vendor.seller_name}!</h1>
+        <p className="text-gray-600 mt-1">Manage your products, orders, and business</p>
       </div>
 
-      <div className="mb-6">
+      <div className="mb-4">
         <div className="flex flex-wrap gap-4">
           <div
             className={`px-3 py-1 rounded-full text-sm font-medium ${
@@ -155,26 +155,26 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <div className="bg-white p-6 rounded-lg shadow-sm border">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+        <div className="bg-white p-4 rounded-lg shadow-sm border">
           <div className="text-gray-500 text-sm font-medium">Total Orders</div>
-          <div className="text-3xl font-bold text-gray-900 mt-2">{stats.orders}</div>
+          <div className="text-xl font-bold text-gray-900 mt-1">{stats.orders}</div>
         </div>
-        <div className="bg-white p-6 rounded-lg shadow-sm border">
+        <div className="bg-white p-4 rounded-lg shadow-sm border">
           <div className="text-gray-500 text-sm font-medium">Open Orders</div>
-          <div className="text-3xl font-bold text-gray-900 mt-2">{stats.pending}</div>
+          <div className="text-xl font-bold text-gray-900 mt-1">{stats.pending}</div>
           <div className="text-orange-600 text-sm mt-1">Pending / processing</div>
         </div>
-        <div className="bg-white p-6 rounded-lg shadow-sm border">
+        <div className="bg-white p-4 rounded-lg shadow-sm border">
           <div className="text-gray-500 text-sm font-medium">Revenue (30d)</div>
-          <div className="text-3xl font-bold text-gray-900 mt-2">
+          <div className="text-xl font-bold text-gray-900 mt-1">
             ₹{stats.revenue.toLocaleString('en-IN')}
           </div>
         </div>
       </div>
 
       {lowStock.length > 0 && (
-        <div className="mb-8 bg-amber-50 border border-amber-200 rounded-lg p-5">
+        <div className="mb-4 bg-amber-50 border border-amber-200 rounded-lg p-4">
           <div className="flex items-center justify-between gap-3 mb-3">
             <h2 className="text-lg font-semibold text-amber-900">Low stock alerts</h2>
             <Link href="/products" className="text-sm text-amber-800 underline">

@@ -101,10 +101,10 @@ export default function PaymentsPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Payments & Payouts</h1>
+          <h1 className="text-xl font-bold text-gray-900">Payments & Payouts</h1>
           <p className="text-gray-500">
             Order earnings overview and bank payouts recorded by BitnBolt (manual transfers).
           </p>
@@ -118,7 +118,7 @@ export default function PaymentsPage() {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-xl shadow p-10 text-center text-gray-500">Loading payouts...</div>
+        <div className="bg-white rounded-lg shadow-sm p-6 text-center text-gray-500">Loading payouts...</div>
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -129,8 +129,8 @@ export default function PaymentsPage() {
             <SummaryCard title="Bank paid out" value={currencyFormatter.format(paidTotal)} accent="bg-emerald-100 text-emerald-700" />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white rounded-xl shadow border border-gray-100 p-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
               <h2 className="text-lg font-semibold text-gray-900 mb-2">Payment Mix</h2>
               <p className="text-sm text-gray-500 mb-4">COD vs prepaid breakdown</p>
               <div className="space-y-4">
@@ -139,7 +139,7 @@ export default function PaymentsPage() {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow border border-gray-100 p-6">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
               <h2 className="text-lg font-semibold text-gray-900 mb-2">Settlement Health</h2>
               <p className="text-sm text-gray-500 mb-4">Quick glance metrics</p>
               <div className="grid grid-cols-2 gap-4">
@@ -151,12 +151,12 @@ export default function PaymentsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <TableCard title="Receivables" subtitle="Orders still in progress" rows={receivables} currencyFormatter={currencyFormatter} empty="No in-progress orders." />
             <TableCard title="Delivered orders" subtitle="Earnings basis for payouts" rows={settlements} currencyFormatter={currencyFormatter} empty="No delivered orders yet." />
           </div>
 
-          <div className="bg-white rounded-xl shadow border border-gray-100 p-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
             <h2 className="text-lg font-semibold text-gray-900 mb-1">Recorded bank payouts</h2>
             <p className="text-sm text-gray-500 mb-4">
               Transfers BitnBolt has already made to your payout account.
@@ -195,9 +195,9 @@ export default function PaymentsPage() {
 
 function SummaryCard({ title, value, accent }: { title: string; value: string; accent: string }) {
   return (
-    <div className="bg-white rounded-xl shadow border border-gray-100 p-5 space-y-2">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3.5 space-y-1.5">
       <span className={`inline-flex text-xs font-semibold px-2 py-1 rounded-full ${accent}`}>{title}</span>
-      <div className="text-2xl font-bold text-gray-900">{value}</div>
+      <div className="text-xl font-bold text-gray-900">{value}</div>
     </div>
   );
 }
@@ -260,7 +260,7 @@ function TableCard({
   empty: string;
 }) {
   return (
-    <div className="bg-white rounded-xl shadow border border-gray-100 p-6">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
       <div className="mb-4">
         <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
         <p className="text-sm text-gray-500">{subtitle}</p>

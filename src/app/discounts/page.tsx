@@ -12,7 +12,7 @@ export default function DiscountsPage() {
   }, [router]);
 
   return (
-    <div className="p-8 text-sm text-gray-600">
+    <div className="text-sm text-gray-600">
       Redirecting to Products — vendor discount tools are not available yet. Platform coupons are managed by BitnBolt.
     </div>
   );

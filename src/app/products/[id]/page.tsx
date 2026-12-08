@@ -173,11 +173,11 @@ export default function ProductDetailsPage() {
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex justify-between items-start mb-8">
+      <div className="flex justify-between items-start mb-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">{product.name}</h1>
+          <h1 className="text-xl font-bold text-gray-800 mb-2">{product.name}</h1>
           <div className="flex items-center gap-4">
             <span className="text-sm text-gray-600">
               Category: <span className="font-medium">{product.category}</span>
@@ -214,7 +214,7 @@ export default function ProductDetailsPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Images */}
         <div>
           <div className="relative aspect-square rounded-xl overflow-hidden mb-4">
@@ -246,9 +246,9 @@ export default function ProductDetailsPage() {
         </div>
 
         {/* Details */}
-        <div className="space-y-8">
+        <div className="space-y-4">
           {/* Pricing & Stock */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="bg-white rounded-lg shadow-sm p-4">
             <h2 className="text-xl font-semibold text-gray-800 mb-4">Pricing & Stock</h2>
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -267,7 +267,7 @@ export default function ProductDetailsPage() {
           </div>
 
           {/* Stats */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="bg-white rounded-lg shadow-sm p-4">
             <h2 className="text-xl font-semibold text-gray-800 mb-4">Performance</h2>
             <div className="grid grid-cols-3 gap-4">
               <div>
@@ -289,14 +289,14 @@ export default function ProductDetailsPage() {
           </div>
 
           {/* Description */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="bg-white rounded-lg shadow-sm p-4">
             <h2 className="text-xl font-semibold text-gray-800 mb-4">Description</h2>
             <p className="text-gray-600 whitespace-pre-wrap">{product.description}</p>
           </div>
 
           {/* What's in the Box */}
           {product.whatsInTheBox?.some((item) => item.trim()) && (
-            <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="bg-white rounded-lg shadow-sm p-4">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">What&apos;s in the Box</h2>
               <ul className="list-disc list-inside space-y-2">
                 {product.whatsInTheBox.filter((item) => item.trim()).map((item, index) => (
@@ -308,7 +308,7 @@ export default function ProductDetailsPage() {
 
           {/* About Item */}
           {product.aboutItem?.some((item) => item.trim()) && (
-            <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="bg-white rounded-lg shadow-sm p-4">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">About this Item</h2>
               <ul className="list-disc list-inside space-y-2">
                 {product.aboutItem.filter((item) => item.trim()).map((item, index) => (
@@ -320,7 +320,7 @@ export default function ProductDetailsPage() {
 
           {/* Features */}
           {product.features.some((f) => f.key.trim() && f.value.trim()) && (
-            <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="bg-white rounded-lg shadow-sm p-4">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">Key Features</h2>
               <div className="grid grid-cols-2 gap-4">
                 {product.features.filter((f) => f.key.trim() && f.value.trim()).map((feature, index) => (
@@ -335,7 +335,7 @@ export default function ProductDetailsPage() {
 
           {/* Specifications */}
           {product.specifications.some((s) => s.key.trim() && s.value.trim()) && (
-            <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="bg-white rounded-lg shadow-sm p-4">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">Specifications</h2>
               <div className="grid grid-cols-2 gap-4">
                 {product.specifications.filter((s) => s.key.trim() && s.value.trim()).map((spec, index) => (
@@ -350,7 +350,7 @@ export default function ProductDetailsPage() {
 
           {/* Tags */}
           {product.tags.length > 0 && (
-            <div className="bg-white rounded-xl shadow-lg p-6">
+            <div className="bg-white rounded-lg shadow-sm p-4">
               <h2 className="text-xl font-semibold text-gray-800 mb-4">Tags</h2>
               <div className="flex flex-wrap gap-2">
                 {product.tags.map((tag, index) => (
@@ -366,7 +366,7 @@ export default function ProductDetailsPage() {
           )}
 
           {/* Shipping Info */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="bg-white rounded-lg shadow-sm p-4">
             <h2 className="text-xl font-semibold text-gray-800 mb-4">Shipping Information</h2>
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -383,7 +383,7 @@ export default function ProductDetailsPage() {
           </div>
 
           {/* Return Policy */}
-          <div className="bg-white rounded-xl shadow-lg p-6">
+          <div className="bg-white rounded-lg shadow-sm p-4">
             <h2 className="text-xl font-semibold text-gray-800 mb-4">Return Policy</h2>
             {product.returnPolicy.isReturnable ? (
               <>

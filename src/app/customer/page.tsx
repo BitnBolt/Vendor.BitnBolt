@@ -71,10 +71,10 @@ export default function CustomerPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Customers</h1>
+          <h1 className="text-xl font-bold text-gray-900">Customers</h1>
           <p className="text-gray-500">See who buys from you and how often they return</p>
         </div>
       </div>
@@ -86,13 +86,13 @@ export default function CustomerPage() {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-xl shadow p-10 text-center text-gray-500">Loading customers...</div>
+        <div className="bg-white rounded-lg shadow-sm p-6 text-center text-gray-500">Loading customers...</div>
       ) : customers.length === 0 ? (
-        <div className="bg-white rounded-xl shadow p-10 text-center text-gray-500">
+        <div className="bg-white rounded-lg shadow-sm p-6 text-center text-gray-500">
           No customers found. Start selling to build your customer base.
         </div>
       ) : (
-        <div className="bg-white rounded-xl shadow overflow-hidden">
+        <div className="bg-white rounded-lg shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-gray-200">
               <thead className="bg-gray-50">
@@ -136,7 +136,7 @@ export default function CustomerPage() {
             </table>
           </div>
 
-          <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100">
+          <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100">
             <p className="text-sm text-gray-500">
               Showing {(pagination.page - 1) * pagination.limit + 1}–
               {Math.min(pagination.page * pagination.limit, pagination.total)} of {pagination.total}
@@ -166,12 +166,12 @@ export default function CustomerPage() {
 
 function Th({ label }: { label: string }) {
   return (
-    <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+    <th scope="col" className="px-4 py-2.5 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
       {label}
     </th>
   );
 }
 
 function Td({ children }: { children: React.ReactNode }) {
-  return <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{children}</td>;
+  return <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">{children}</td>;
 }

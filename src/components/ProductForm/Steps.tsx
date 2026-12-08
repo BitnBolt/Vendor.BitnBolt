@@ -122,9 +122,9 @@ export default function ProductFormSteps({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 xl:gap-6">
-        <div className="xl:col-span-8 space-y-5 min-w-0">
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <div className="xl:col-span-8 space-y-4 min-w-0">
           <section>
             <h2 className={sec}>Basic</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

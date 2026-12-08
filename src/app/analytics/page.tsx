@@ -119,10 +119,10 @@ export default function AnalyticsPage() {
   }
 
   return (
-    <div className="p-6 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div className="space-y-4">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Analytics Overview</h1>
+          <h1 className="text-xl font-bold text-gray-900">Analytics Overview</h1>
           <p className="text-gray-500">Monitor your store performance and recent activity</p>
         </div>
         <div className="flex items-center gap-3">
@@ -151,7 +151,7 @@ export default function AnalyticsPage() {
       )}
 
       {loading ? (
-        <div className="bg-white rounded-lg shadow p-10 text-center text-gray-500">
+        <div className="bg-white rounded-lg shadow-sm p-6 text-center text-gray-500">
           Loading analytics...
         </div>
       ) : (
@@ -164,9 +164,9 @@ export default function AnalyticsPage() {
             <SummaryCard title="Avg. Order Value" value={currencyFormatter.format(summary.averageOrderValue)} accent="bg-amber-100 text-amber-700" />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Revenue Trend */}
-            <div className="bg-white rounded-xl shadow border border-gray-100 p-6 lg:col-span-2">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4 lg:col-span-2">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="text-lg font-semibold text-gray-900">Revenue Trend</h2>
@@ -180,7 +180,7 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Status Breakdown */}
-            <div className="bg-white rounded-xl shadow border border-gray-100 p-6">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Order Status</h2>
               {Object.keys(statusBreakdown).length === 0 ? (
                 <p className="text-sm text-gray-500">No orders in this range.</p>
@@ -194,9 +194,9 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {/* Top products */}
-            <div className="bg-white rounded-xl shadow border border-gray-100 p-6">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Top Products</h2>
               {topProducts.length === 0 ? (
                 <p className="text-sm text-gray-500">Not enough data to rank products.</p>
@@ -221,7 +221,7 @@ export default function AnalyticsPage() {
             </div>
 
             {/* Recent Orders */}
-            <div className="bg-white rounded-xl shadow border border-gray-100 p-6">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Recent Orders</h2>
               {recentOrders.length === 0 ? (
                 <p className="text-sm text-gray-500">No recent orders in this range.</p>
@@ -260,9 +260,9 @@ export default function AnalyticsPage() {
 
 function SummaryCard({ title, value, accent }: { title: string; value: string; accent: string }) {
   return (
-    <div className="bg-white rounded-xl shadow border border-gray-100 p-5 space-y-2">
+    <div className="bg-white rounded-lg shadow-sm border border-gray-100 p-3.5 space-y-1.5">
       <span className={`inline-flex text-xs font-semibold px-2 py-1 rounded-full ${accent}`}>{title}</span>
-      <div className="text-2xl font-bold text-gray-900">{value}</div>
+      <div className="text-xl font-bold text-gray-900">{value}</div>
     </div>
   );
 }

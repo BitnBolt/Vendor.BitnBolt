@@ -93,7 +93,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
         className={`h-screen bg-[#10272f] text-white w-64 flex flex-col py-6 px-4 space-y-2 fixed inset-y-0 left-0 z-30 transform transition-transform duration-200 ease-in-out
         ${sidebarOpen ? "translate-x-0" : "-translate-x-full"} md:translate-x-0 md:relative md:w-64 md:block`}
       >
-        <div className="flex items-center gap-2 mb-8 px-2">
+        <div className="flex items-center gap-2 mb-6 px-2">
           <span className="bg-green-500 rounded-md w-6 h-6 flex items-center justify-center"><span className="text-white font-bold">BB</span></span>
           <span className="text-xl font-bold tracking-wide">BitnBolt</span>
         </div>
@@ -136,7 +136,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
           >
             <FaBars size={22} />
           </button>
-          <div className="text-2xl font-semibold text-gray-800">
+          <div className="text-xl font-semibold text-gray-800">
             {sidebarLinks.find((l) => l.isActive(pathname))?.label || "Dashboard"}
           </div>
           <div className="flex items-center gap-4">
@@ -147,7 +147,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
             />
           </div>
         </header>
-        <main className="flex-1 p-3 sm:p-6 bg-gray-50 min-h-[calc(100vh-64px)] w-full overflow-y-scroll">{children}</main>
+        <main className="flex-1 p-3 sm:p-4 bg-gray-50 min-h-[calc(100vh-64px)] w-full overflow-y-scroll">{children}</main>
       </div>
     </div>
   );

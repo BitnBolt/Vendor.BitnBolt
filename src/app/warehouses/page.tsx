@@ -179,15 +179,15 @@ export default function WarehousesPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-      <div className="max-w-6xl mx-auto p-6">
+      <div className="max-w-6xl mx-auto">
         {/* Header */}
-        <div className="mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
+        <div className="mb-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-2">
             <div>
-              <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+              <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
                 Pickup Address
               </h1>
-              <p className="text-gray-600 mt-2 text-base sm:text-lg">
+              <p className="text-gray-600 mt-1 text-sm">
                 {hasPickupAddress
                   ? 'Your pickup address for order fulfillment'
                   : 'Set your pickup address to start receiving orders'
@@ -198,7 +198,7 @@ export default function WarehousesPage() {
         </div>
 
         {message.content && (
-          <div className={`mb-6 p-4 rounded-xl shadow-lg transform transition-all duration-300 ${message.type === 'success'
+          <div className={`mb-4 p-3 rounded-lg shadow-sm transform transition-all duration-300 ${message.type === 'success'
               ? 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 text-green-700'
               : 'bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 text-red-700'
             }`}>
@@ -217,12 +217,12 @@ export default function WarehousesPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Left Column - Pickup Address Form */}
           {showAddForm && (
             <div className="lg:col-span-1 order-2 lg:order-1">
-              <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-                <div className="bg-gradient-to-r from-indigo-50 to-purple-50 px-4 sm:px-6 py-4 border-b border-indigo-200">
+              <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
+                <div className="bg-gradient-to-r from-indigo-50 to-purple-50 px-4 py-3 border-b border-indigo-200">
                   <h3 className="text-lg sm:text-xl font-semibold text-indigo-800">
                     Set Pickup Address
                   </h3>
@@ -231,7 +231,7 @@ export default function WarehousesPage() {
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4">
+                <form onSubmit={handleSubmit} className="p-3 sm:p-4 space-y-4">
                   {/* Address Type */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -400,17 +400,17 @@ export default function WarehousesPage() {
 
           {/* Right Column - Pickup Address Display */}
           <div className={`${showAddForm ? 'lg:col-span-2' : 'lg:col-span-3'} order-1 lg:order-2`}>
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-4 sm:px-6 py-4 border-b border-gray-200">
+            <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
+              <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-4 py-3 border-b border-gray-200">
                 <h3 className="text-lg sm:text-xl font-semibold text-gray-800">Your Pickup Address</h3>
                 <p className="text-gray-600 text-sm">
                   {hasPickupAddress ? 'Pickup address is configured' : 'No pickup address set'}
                 </p>
               </div>
 
-              <div className="p-4 sm:p-6">
+              <div className="p-3 sm:p-4">
                 {!hasPickupAddress ? (
-                  <div className="text-center py-8 sm:py-12">
+                  <div className="text-center py-6">
                     <div className="w-12 h-12 sm:w-16 sm:h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4">
                       <svg className="w-6 h-6 sm:w-8 sm:h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
@@ -427,7 +427,7 @@ export default function WarehousesPage() {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-4 sm:p-6 border border-indigo-200 bg-indigo-50 rounded-xl">
+                  <div className="p-3 sm:p-4 border border-indigo-200 bg-indigo-50 rounded-lg">
                     <div className="flex items-start justify-between mb-4">
                       <div>
                         <h4 className="text-lg sm:text-xl font-semibold text-gray-900 mb-2">

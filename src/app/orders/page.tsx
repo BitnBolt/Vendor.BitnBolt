@@ -162,16 +162,14 @@ export default function OrdersPage() {
 
   if (authLoading || !isAuthenticated) {
     return (
-      <div className="p-8">
-        <div className="text-gray-500">Loading...</div>
-      </div>
+      <div className="text-gray-500">Loading...</div>
     );
   }
 
   return (
-    <div className="p-8">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Orders</h1>
+    <div>
+      <div className="flex justify-between items-center mb-4">
+        <h1 className="text-xl font-bold">Orders</h1>
 
         <div className="flex gap-4">
           <select
@@ -191,7 +189,7 @@ export default function OrdersPage() {
       </div>
 
       {error && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-4">
           {error}
         </div>
       )}
@@ -201,9 +199,9 @@ export default function OrdersPage() {
       ) : orders.length === 0 ? (
         <div className="text-gray-500 text-center py-8">No orders found</div>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {orders.map((order) => (
-            <div key={order._id} className="bg-white rounded-lg shadow border border-gray-200 p-6">
+            <div key={order._id} className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
               <div className="flex justify-between items-start mb-4">
                 <div>
                   <h3 className="text-lg font-semibold">Order #{order.orderId}</h3>
@@ -219,7 +217,7 @@ export default function OrdersPage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                 <div>
                   <h4 className="font-medium mb-2">Customer Details</h4>
                   <p className="text-sm">{order.userId?.name || '—'}</p>
@@ -301,7 +299,7 @@ export default function OrdersPage() {
           ))}
 
           {totalPages > 1 && (
-            <div className="flex justify-center gap-2 mt-8">
+            <div className="flex justify-center gap-2 mt-4">
               <button
                 onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                 disabled={currentPage === 1}

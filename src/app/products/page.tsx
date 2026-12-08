@@ -191,10 +191,10 @@ function ProductsContent() {
   }
 
   return (
-    <div className="p-6">
+    <div>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6">
-        <h1 className="text-2xl font-bold text-gray-800">Products</h1>
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
+        <h1 className="text-xl font-bold text-gray-800">Products</h1>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -320,7 +320,7 @@ function ProductsContent() {
       </div>
 
       {/* Filters */}
-      <div className="bg-white rounded-xl shadow-lg p-4 mb-6">
+      <div className="bg-white rounded-lg shadow-sm p-3 sm:p-4 mb-4">
         <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <div>
             <input
@@ -387,16 +387,16 @@ function ProductsContent() {
 
       {/* Products Grid */}
       {products.length === 0 ? (
-        <div className="text-center py-12">
+        <div className="text-center py-8">
           <p className="text-gray-600">No products found. Start by adding a new product.</p>
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             {products.map((product) => (
               <div
                 key={product._id}
-                className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 border border-gray-100 group"
+                className="bg-white rounded-lg shadow-sm overflow-hidden hover:shadow transition-shadow duration-300 border border-gray-100 group"
               >
                 <div className="relative h-40 overflow-hidden">
                   <Image

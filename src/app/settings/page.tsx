@@ -11,7 +11,7 @@ export default function SettingsPage() {
   }, [router]);
 
   return (
-    <div className="p-8 text-sm text-gray-600">
+    <div className="text-sm text-gray-600">
       Redirecting to Profile…
     </div>
   );

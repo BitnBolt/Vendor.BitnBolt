@@ -493,43 +493,35 @@ export default function OrderDetailPage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="p-8">
-        <div className="text-gray-500">Loading...</div>
-      </div>
+      <div className="text-gray-500">Loading...</div>
     );
   }
 
   if (loading) {
     return (
-      <div className="p-8">
-        <div className="text-gray-500">Loading order details...</div>
-      </div>
+      <div className="text-gray-500">Loading order details...</div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-8">
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
-          {error}
-        </div>
+      <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+        {error}
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="p-8">
-        <div className="text-gray-500">Order not found</div>
-      </div>
+      <div className="text-gray-500">Order not found</div>
     );
   }
 
   return (
-    <div className="p-8">
-      <div className="flex justify-between items-center mb-6">
+    <div>
+      <div className="flex justify-between items-center mb-4">
         <div>
-          <h1 className="text-2xl font-bold">Order Details</h1>
+          <h1 className="text-xl font-bold">Order Details</h1>
           <p className="text-gray-500">Order #{order.orderId}</p>
         </div>
         <span className={`px-4 py-2 rounded-full text-sm font-medium ${getStatusColor(order.status)}`}>
@@ -537,11 +529,11 @@ export default function OrderDetailPage() {
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-4">
           {/* Customer Information */}
-          <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
             <h2 className="text-lg font-semibold mb-4">Customer Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -564,7 +556,7 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Shipping Address */}
-          <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
             <h2 className="text-lg font-semibold mb-4">Shipping Address</h2>
             <div className="space-y-2">
               <p className="font-medium">{order.shippingAddress.fullName}</p>
@@ -581,7 +573,7 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Order Items */}
-          <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
             <h2 className="text-lg font-semibold mb-4">Order Items</h2>
             <div className="space-y-4">
               {order.items.map((item, index) => {
@@ -619,7 +611,7 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Status History */}
-          <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
             <h2 className="text-lg font-semibold mb-4">Status History</h2>
             <div className="space-y-3">
               {(order.statusHistory || []).map((history, index) => (
@@ -640,9 +632,9 @@ export default function OrderDetailPage() {
         </div>
 
         {/* Sidebar */}
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/* Order Summary */}
-          <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
             <h2 className="text-lg font-semibold mb-4">Order Summary</h2>
             <div className="space-y-3">
               <div className="flex justify-between">
@@ -669,7 +661,7 @@ export default function OrderDetailPage() {
           </div>
 
           {/* Payment Information */}
-          <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
             <h2 className="text-lg font-semibold mb-4">Payment Information</h2>
             <div className="space-y-2">
               <div className="flex justify-between">
@@ -699,7 +691,7 @@ export default function OrderDetailPage() {
 
           {/* Delivery Information */}
           {order.deliveryDetails.provider && (
-            <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
               <h2 className="text-lg font-semibold mb-4">Delivery Information</h2>
               <div className="space-y-2">
                 <div className="flex justify-between">
@@ -761,7 +753,7 @@ export default function OrderDetailPage() {
           )}
 
           {/* Actions */}
-          <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
+          <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
             <h2 className="text-lg font-semibold mb-4">Actions</h2>
             <div className="space-y-3">
               {/* Shiprocket Shipment Button */}

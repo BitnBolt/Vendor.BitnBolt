@@ -323,10 +323,10 @@ export default function EditProductPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 max-w-6xl mx-auto">
+    <div className="max-w-6xl mx-auto">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Edit product</h1>
+          <h1 className="text-xl font-bold text-gray-800">Edit product</h1>
           <p className="text-sm text-gray-600">Update any section below, then save.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -360,7 +360,7 @@ export default function EditProductPage() {
         <div className="mb-4 p-3 text-sm bg-red-50 border border-red-200 rounded-lg text-red-700">{submitError}</div>
       )}
 
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-5">
+      <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-3 sm:p-4">
         <ProductFormSteps
           formData={formData}
           setFormData={setFormData}
@@ -371,7 +371,7 @@ export default function EditProductPage() {
           productId={params.id as string}
         />
 
-        <div className="flex justify-end mt-6 pt-4 border-t border-gray-100">
+        <div className="flex justify-end mt-4 pt-3 border-t border-gray-100">
           <button
             type="button"
             onClick={handleSubmit}

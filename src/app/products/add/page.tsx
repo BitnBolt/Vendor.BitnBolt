@@ -202,10 +202,10 @@ export default function AddProductPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-4 sm:p-6">
+    <div className="max-w-6xl mx-auto">
       <div className="mb-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-gray-800">Add product</h1>
+          <h1 className="text-xl font-bold text-gray-800">Add product</h1>
           <p className="text-sm text-gray-600">All fields on one page — scroll to review before publishing.</p>
         </div>
         <button
@@ -217,7 +217,7 @@ export default function AddProductPage() {
         </button>
       </div>
 
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4 sm:p-5">
+      <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-3 sm:p-4">
         <ProductFormSteps
           formData={formData}
           setFormData={setFormData}
@@ -226,7 +226,7 @@ export default function AddProductPage() {
           isUploading={isUploading}
         />
 
-        <div className="flex justify-end mt-6 pt-4 border-t border-gray-100">
+        <div className="flex justify-end mt-4 pt-3 border-t border-gray-100">
           <button
             type="button"
             onClick={handleSubmit}

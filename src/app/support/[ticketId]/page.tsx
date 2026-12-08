@@ -84,18 +84,18 @@ export default function VendorSupportTicketPage() {
   }
 
   return (
-    <div className="p-6 max-w-3xl space-y-4">
+    <div className="max-w-3xl space-y-4">
       <Link href="/support" className="text-sm text-indigo-600 hover:underline">
         ← All tickets
       </Link>
 
       {loading ? (
-        <div className="bg-white rounded-xl p-8 text-center text-gray-500">Loading…</div>
+        <div className="bg-white rounded-lg p-6 text-center text-gray-500">Loading…</div>
       ) : !ticket ? (
-        <div className="bg-white rounded-xl p-8 text-center text-gray-500">{error || 'Not found'}</div>
+        <div className="bg-white rounded-lg p-6 text-center text-gray-500">{error || 'Not found'}</div>
       ) : (
         <>
-          <div className="bg-white rounded-xl border border-gray-100 p-5 space-y-2">
+          <div className="bg-white rounded-lg border border-gray-100 p-4 space-y-2">
             <div className="flex justify-between gap-3">
               <div>
                 <h1 className="text-xl font-bold text-gray-900">{ticket.subject}</h1>
@@ -124,7 +124,7 @@ export default function VendorSupportTicketPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-xl border border-gray-100 p-5 space-y-4">
+          <div className="bg-white rounded-lg border border-gray-100 p-4 space-y-4">
             <h2 className="font-semibold">Conversation</h2>
             <div className="space-y-3">
               {(ticket.messages || []).map((msg, idx) => (

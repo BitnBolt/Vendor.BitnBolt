@@ -398,15 +398,15 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
-      <div className="max-w-6xl mx-auto p-6">
+      <div className="max-w-6xl mx-auto">
         {/* Header Section */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
+        <div className="mb-4">
+          <div className="flex items-center justify-between mb-3">
             <div>
-              <h1 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+              <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
                 Profile Settings
               </h1>
-              <p className="text-gray-600 mt-2 text-lg">Manage your account and business information</p>
+              <p className="text-gray-600 mt-1 text-sm">Manage your account and business information</p>
             </div>
             <div className="hidden md:block">
               <div className="w-20 h-20 md:w-24 md:h-24 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full flex items-center justify-center text-white text-3xl font-bold overflow-hidden border-4 border-white shadow-lg">
@@ -427,7 +427,7 @@ export default function ProfilePage() {
         </div>
 
         {message.content && (
-          <div className={`mb-6 p-4 rounded-xl shadow-lg transform transition-all duration-300 ${
+          <div className={`mb-4 p-3 rounded-lg shadow-sm transform transition-all duration-300 ${
             message.type === 'success' 
               ? 'bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 text-green-700' 
               : 'bg-gradient-to-r from-red-50 to-pink-50 border border-red-200 text-red-700'
@@ -447,11 +447,11 @@ export default function ProfilePage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Left Column - Profile Card */}
           <div className="lg:col-span-1">
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-6 text-white">
+            <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
+              <div className="bg-gradient-to-r from-indigo-500 to-purple-600 p-4 text-white">
                 <div className="flex items-center space-x-4">
                   <div className="relative group">
                     <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center text-2xl font-bold backdrop-blur-sm overflow-hidden">
@@ -511,7 +511,7 @@ export default function ProfilePage() {
                 </div>
               </div>
               
-              <div className="p-6">
+              <div className="p-4">
                 <div className="space-y-4">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -542,7 +542,7 @@ export default function ProfilePage() {
           </div>
 
           {/* Right Column - Main Content */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-4">
             {/* Status Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className={`p-4 rounded-xl border-2 transition-all duration-300 ${
@@ -661,14 +661,14 @@ export default function ProfilePage() {
             </div>
 
             {/* Main Profile Form */}
-            <div className="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
+            <div className="bg-white rounded-xl shadow border border-gray-100 overflow-hidden">
+              <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-4 py-3 border-b border-gray-200">
                 <h3 className="text-xl font-semibold text-gray-800">Business Information</h3>
                 <p className="text-gray-600 text-sm">Update your business details and preferences</p>
               </div>
 
-              <div className="p-6 space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="p-4 space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Seller Name */}
                   <div className="space-y-2">
                     <label className="flex items-center space-x-2 text-sm font-medium text-gray-700">
@@ -816,7 +816,7 @@ export default function ProfilePage() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex gap-4 pt-6 border-t border-gray-200">
+                <div className="flex gap-3 pt-4 border-t border-gray-200">
                   {isEditing ? (
                     <>
                       <button
@@ -877,7 +877,7 @@ export default function ProfilePage() {
       {/* Phone OTP Verification Modal */}
       {showPhoneOTPModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+          <div className="bg-white rounded-xl shadow-lg max-w-md w-full p-4">
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-4">
                 <svg className="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
