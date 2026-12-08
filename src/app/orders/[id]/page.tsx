@@ -98,6 +98,17 @@ type Order = {
   };
   createdAt: Date;
   vendorSubtotal?: number;
+  return?: {
+    reason: string;
+    requestedAt: string;
+    status: 'pending' | 'approved' | 'rejected';
+    refundStatus?: string;
+  };
+  cancellation?: {
+    reason: string;
+    requestedBy: string;
+    status: string;
+  };
 };
 
 export default function OrderDetailPage() {
@@ -238,6 +249,47 @@ export default function OrderDetailPage() {
       await fetchOrderDetails();
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Failed to update order status');
+    } finally {
+      setUpdatingStatus(false);
+    }
+  };
+
+  const handleReturnAction = async (action: 'approve' | 'reject') => {
+    try {
+      setUpdatingStatus(true);
+      setError(null);
+
+      const token = localStorage.getItem('vendorToken');
+      if (!token) {
+        router.push('/auth/signin');
+        return;
+      }
+
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BACKEND_URL || 'http://localhost:3000'}/api/vendor/orders/${orderId}/return`,
+        {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ action }),
+        }
+      );
+
+      if (!res.ok) {
+        if (res.status === 401) {
+          localStorage.removeItem('vendorToken');
+          router.push('/auth/signin');
+          return;
+        }
+        const errorData = await res.json();
+        throw new Error(errorData.message || 'Failed to process return');
+      }
+
+      await fetchOrderDetails();
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : 'Failed to process return');
     } finally {
       setUpdatingStatus(false);
     }
@@ -870,6 +922,39 @@ export default function OrderDetailPage() {
                           <li>• Ensure proper packaging and secure the label properly</li>
                         </ul>
                       </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {order.return && (
+                <div className="border border-orange-200 bg-orange-50 rounded-lg p-4 space-y-3">
+                  <div>
+                    <h3 className="font-semibold text-orange-900">Return request</h3>
+                    <p className="text-sm text-orange-800 mt-1">{order.return.reason}</p>
+                    <p className="text-xs text-orange-700 mt-1">
+                      Status: {order.return.status}
+                      {order.return.refundStatus ? ` · refund ${order.return.refundStatus}` : ''}
+                    </p>
+                  </div>
+                  {order.return.status === 'pending' && (
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleReturnAction('approve')}
+                        disabled={updatingStatus}
+                        className="flex-1 px-3 py-2 bg-green-600 text-white rounded-lg text-sm disabled:opacity-50"
+                      >
+                        Approve return
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleReturnAction('reject')}
+                        disabled={updatingStatus}
+                        className="flex-1 px-3 py-2 bg-gray-700 text-white rounded-lg text-sm disabled:opacity-50"
+                      >
+                        Reject
+                      </button>
                     </div>
                   )}
                 </div>
