@@ -21,6 +21,16 @@ type PayableRow = {
   deliveredAt?: string;
 };
 
+type RecordedPayout = {
+  _id: string;
+  amount: number;
+  method: string;
+  utr?: string;
+  paidAt: string;
+  notes?: string;
+  orderIds?: string[];
+};
+
 export default function PaymentsPage() {
   const { isAuthenticated, loading: authLoading, makeAuthenticatedRequest } = useAuth();
   const [summary, setSummary] = useState<PaymentSummary>({
@@ -33,6 +43,8 @@ export default function PaymentsPage() {
   });
   const [receivables, setReceivables] = useState<PayableRow[]>([]);
   const [settlements, setSettlements] = useState<PayableRow[]>([]);
+  const [recordedPayouts, setRecordedPayouts] = useState<RecordedPayout[]>([]);
+  const [paidTotal, setPaidTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -53,7 +65,10 @@ export default function PaymentsPage() {
       setLoading(true);
       setError(null);
       try {
-        const res = await makeAuthenticatedRequest('/api/vendor/payments/summary');
+        const [res, payoutRes] = await Promise.all([
+          makeAuthenticatedRequest('/api/vendor/payments/summary'),
+          makeAuthenticatedRequest('/api/vendor/payouts?limit=20'),
+        ]);
         if (!res.ok) {
           throw new Error('Failed to load payout data');
         }
@@ -61,6 +76,12 @@ export default function PaymentsPage() {
         setSummary(data.summary);
         setReceivables(data.receivables || []);
         setSettlements(data.settlements || []);
+
+        if (payoutRes.ok) {
+          const payoutData = await payoutRes.json();
+          setRecordedPayouts(payoutData.payouts || []);
+          setPaidTotal(Number(payoutData.paidTotal) || 0);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load payout data');
       } finally {
@@ -84,11 +105,10 @@ export default function PaymentsPage() {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Payments & Payouts</h1>
-          <p className="text-gray-500">Track settlements, receivables, and payment mix</p>
+          <p className="text-gray-500">
+            Order earnings overview and bank payouts recorded by BitnBolt (manual transfers).
+          </p>
         </div>
-        <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg shadow hover:bg-indigo-700 transition">
-          Download Statement
-        </button>
       </div>
 
       {error && (
@@ -101,11 +121,12 @@ export default function PaymentsPage() {
         <div className="bg-white rounded-xl shadow p-10 text-center text-gray-500">Loading payouts...</div>
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <SummaryCard title="Total Gross Sales" value={currencyFormatter.format(summary.totalGross)} accent="bg-indigo-100 text-indigo-700" />
-            <SummaryCard title="Released" value={currencyFormatter.format(summary.released)} accent="bg-green-100 text-green-700" />
-            <SummaryCard title="Pending" value={currencyFormatter.format(summary.pending)} accent="bg-amber-100 text-amber-700" />
+            <SummaryCard title="Delivered" value={currencyFormatter.format(summary.released)} accent="bg-green-100 text-green-700" />
+            <SummaryCard title="In progress" value={currencyFormatter.format(summary.pending)} accent="bg-amber-100 text-amber-700" />
             <SummaryCard title="Refunds/Returns" value={currencyFormatter.format(summary.refunds)} accent="bg-rose-100 text-rose-700" />
+            <SummaryCard title="Bank paid out" value={currencyFormatter.format(paidTotal)} accent="bg-emerald-100 text-emerald-700" />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -131,8 +152,40 @@ export default function PaymentsPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <TableCard title="Receivables" subtitle="Orders yet to settle" rows={receivables} currencyFormatter={currencyFormatter} empty="All clear – no pending payouts." />
-            <TableCard title="Recent Settlements" subtitle="Delivered orders" rows={settlements} currencyFormatter={currencyFormatter} empty="No settled orders recorded yet." />
+            <TableCard title="Receivables" subtitle="Orders still in progress" rows={receivables} currencyFormatter={currencyFormatter} empty="No in-progress orders." />
+            <TableCard title="Delivered orders" subtitle="Earnings basis for payouts" rows={settlements} currencyFormatter={currencyFormatter} empty="No delivered orders yet." />
+          </div>
+
+          <div className="bg-white rounded-xl shadow border border-gray-100 p-6">
+            <h2 className="text-lg font-semibold text-gray-900 mb-1">Recorded bank payouts</h2>
+            <p className="text-sm text-gray-500 mb-4">
+              Transfers BitnBolt has already made to your payout account.
+            </p>
+            {recordedPayouts.length === 0 ? (
+              <p className="text-sm text-gray-500">No payouts recorded yet.</p>
+            ) : (
+              <div className="space-y-3">
+                {recordedPayouts.map((payout) => (
+                  <div key={payout._id} className="border border-gray-100 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                      <p className="text-sm font-semibold text-gray-900">
+                        {currencyFormatter.format(payout.amount)}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {new Date(payout.paidAt).toLocaleDateString()} · {payout.method.replace('_', ' ')}
+                        {payout.utr ? ` · UTR ${payout.utr}` : ''}
+                      </p>
+                      {payout.orderIds && payout.orderIds.length > 0 && (
+                        <p className="text-xs text-gray-400 mt-1">
+                          Orders: {payout.orderIds.join(', ')}
+                        </p>
+                      )}
+                    </div>
+                    {payout.notes && <p className="text-xs text-gray-500 max-w-sm">{payout.notes}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </>
       )}
@@ -208,12 +261,9 @@ function TableCard({
 }) {
   return (
     <div className="bg-white rounded-xl shadow border border-gray-100 p-6">
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
-          <p className="text-sm text-gray-500">{subtitle}</p>
-        </div>
-        <button className="text-xs text-indigo-600 hover:text-indigo-700">View all</button>
+      <div className="mb-4">
+        <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+        <p className="text-sm text-gray-500">{subtitle}</p>
       </div>
       {rows.length === 0 ? (
         <p className="text-sm text-gray-500">{empty}</p>
