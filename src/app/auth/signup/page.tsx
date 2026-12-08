@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
+import PasswordRevealToggle from '@/components/PasswordRevealToggle';
 
 export default function VendorSignUpPage() {
     const router = useRouter();
@@ -13,6 +14,7 @@ export default function VendorSignUpPage() {
         password: '',
         phone: ''
     });
+    const [showPassword, setShowPassword] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
@@ -160,17 +162,23 @@ export default function VendorSignUpPage() {
                                     <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                                         Password
                                     </label>
-                                    <input
-                                        id="password"
-                                        name="password"
-                                        type="password"
-                                        autoComplete="new-password"
-                                        required
-                                        value={formData.password}
-                                        onChange={handleChange}
-                                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
-                                        placeholder="Create a password (min 6 characters)"
-                                    />
+                                    <div className="relative mt-1">
+                                        <input
+                                            id="password"
+                                            name="password"
+                                            type={showPassword ? 'text' : 'password'}
+                                            autoComplete="new-password"
+                                            required
+                                            value={formData.password}
+                                            onChange={handleChange}
+                                            className="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                                            placeholder="Create a password (min 6 characters)"
+                                        />
+                                        <PasswordRevealToggle
+                                            show={showPassword}
+                                            onToggle={() => setShowPassword((v) => !v)}
+                                        />
+                                    </div>
                                 </div>
 
                                 <div>
