@@ -23,6 +23,13 @@ interface VendorData {
     landmark?: string;
     isDefault: boolean;
   }>;
+  payoutAccount?: {
+    accountHolder?: string;
+    accountNumber?: string;
+    ifsc?: string;
+    upiId?: string;
+    bankName?: string;
+  };
   emailVerified: boolean;
   phoneVerified: boolean;
   approved: boolean;
@@ -39,7 +46,12 @@ export default function ProfilePage() {
   const [editData, setEditData] = useState({
     seller_name: '',
     shopName: '',
-    gstNumber: ''
+    gstNumber: '',
+    accountHolder: '',
+    accountNumber: '',
+    ifsc: '',
+    upiId: '',
+    bankName: '',
   });
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState({ type: '', content: '' });
@@ -81,7 +93,12 @@ export default function ProfilePage() {
           setEditData({
             seller_name: data.data.vendor.seller_name,
             shopName: data.data.vendor.shopName,
-            gstNumber: data.data.vendor.gstNumber || ''
+            gstNumber: data.data.vendor.gstNumber || '',
+            accountHolder: data.data.vendor.payoutAccount?.accountHolder || '',
+            accountNumber: data.data.vendor.payoutAccount?.accountNumber || '',
+            ifsc: data.data.vendor.payoutAccount?.ifsc || '',
+            upiId: data.data.vendor.payoutAccount?.upiId || '',
+            bankName: data.data.vendor.payoutAccount?.bankName || '',
           });
         } else {
           localStorage.removeItem('vendorToken');
@@ -111,7 +128,18 @@ export default function ProfilePage() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify(editData),
+        body: JSON.stringify({
+          seller_name: editData.seller_name,
+          shopName: editData.shopName,
+          gstNumber: editData.gstNumber,
+          payoutAccount: {
+            accountHolder: editData.accountHolder,
+            accountNumber: editData.accountNumber,
+            ifsc: editData.ifsc,
+            upiId: editData.upiId,
+            bankName: editData.bankName,
+          },
+        }),
       });
 
       const data = await response.json();
@@ -144,7 +172,12 @@ export default function ProfilePage() {
     setEditData({
       seller_name: vendor?.seller_name || '',
       shopName: vendor?.shopName || '',
-      gstNumber: vendor?.gstNumber || ''
+      gstNumber: vendor?.gstNumber || '',
+      accountHolder: vendor?.payoutAccount?.accountHolder || '',
+      accountNumber: vendor?.payoutAccount?.accountNumber || '',
+      ifsc: vendor?.payoutAccount?.ifsc || '',
+      upiId: vendor?.payoutAccount?.upiId || '',
+      bankName: vendor?.payoutAccount?.bankName || '',
     });
     setMessage({ type: '', content: '' });
   };
@@ -689,6 +722,43 @@ export default function ProfilePage() {
                         <p className="text-gray-900 font-medium">{vendor.gstNumber || 'Not provided'}</p>
                       </div>
                     )}
+                  </div>
+
+                  <div className="md:col-span-2 pt-4 border-t border-gray-200">
+                    <h3 className="text-base font-semibold text-gray-900 mb-3">Payout account</h3>
+                    <p className="text-sm text-gray-500 mb-4">
+                      Bank details used for settlements. UPI is optional.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {(
+                        [
+                          ['accountHolder', 'Account holder'],
+                          ['accountNumber', 'Account number'],
+                          ['ifsc', 'IFSC'],
+                          ['bankName', 'Bank name'],
+                          ['upiId', 'UPI ID'],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <div key={key} className="space-y-2">
+                          <label className="text-sm font-medium text-gray-700">{label}</label>
+                          {isEditing ? (
+                            <input
+                              type="text"
+                              value={editData[key]}
+                              onChange={(e) => setEditData({ ...editData, [key]: e.target.value })}
+                              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                              placeholder={label}
+                            />
+                          ) : (
+                            <div className="px-4 py-3 bg-gray-50 rounded-xl">
+                              <p className="text-gray-900 font-medium">
+                                {vendor.payoutAccount?.[key] || 'Not provided'}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Email */}
