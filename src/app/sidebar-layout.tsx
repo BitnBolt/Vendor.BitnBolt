@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { FaHome, FaBoxOpen, FaChartBar, FaCreditCard, FaUsers, FaBuilding, FaShoppingBag, FaBars, FaUser, FaSignOutAlt } from "react-icons/fa";
+import { FaHome, FaBoxOpen, FaChartBar, FaCreditCard, FaUsers, FaBuilding, FaShoppingBag, FaBars, FaUser, FaSignOutAlt, FaHeadset } from "react-icons/fa";
 import { useRouter } from "next/navigation";
 
 const sidebarLinks = [
@@ -17,6 +17,12 @@ const sidebarLinks = [
     icon: <FaShoppingBag size={18} />,
     label: "Orders",
     isActive: (pathname: string) => pathname.startsWith("/orders"),
+  },
+  {
+    href: "/support",
+    icon: <FaHeadset size={18} />,
+    label: "Support",
+    isActive: (pathname: string) => pathname.startsWith("/support"),
   },
   {
     href: "/products",
