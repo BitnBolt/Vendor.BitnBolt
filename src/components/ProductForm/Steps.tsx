@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { useState } from 'react';
 import toast from 'react-hot-toast';
-import { ProductFormData, ProductFormErrors } from './types';
+import { generateVariantMatrix, ProductFormData, ProductFormErrors } from './types';
 
 const inp =
   'w-full px-2.5 py-1.5 text-sm border border-gray-200 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-transparent';
@@ -176,13 +176,22 @@ export default function ProductFormSteps({
                 {errors.basePrice && <p className="mt-0.5 text-xs text-red-600">{errors.basePrice}</p>}
               </div>
               <div>
-                <label className={lbl}>Stock *</label>
+                <label className={lbl}>
+                  Stock {formData.variants.length > 0 ? '(from variants)' : '*'}
+                </label>
                 <input
                   type="number"
-                  value={formData.stock}
+                  value={
+                    formData.variants.length > 0
+                      ? formData.variants
+                          .filter((v) => v.isActive)
+                          .reduce((sum, v) => sum + (Number(v.stock) || 0), 0)
+                      : formData.stock
+                  }
                   onChange={(e) => setFormData({ ...formData, stock: parseInt(e.target.value, 10) })}
                   min="0"
                   className={inp}
+                  disabled={formData.variants.length > 0}
                 />
                 {errors.stock && <p className="mt-0.5 text-xs text-red-600">{errors.stock}</p>}
               </div>
@@ -202,6 +211,198 @@ export default function ProductFormSteps({
                 )}
               </div>
             </div>
+          </section>
+
+          <section>
+            <h2 className={sec}>Variants (optional)</h2>
+            <p className="text-xs text-gray-500 mb-3">
+              Add options like Color / Size, then generate a SKU matrix with stock per combination.
+            </p>
+
+            <div className="space-y-3 mb-4">
+              {(formData.options || []).map((option, optIndex) => (
+                <div key={optIndex} className="border border-gray-100 rounded-md p-3 space-y-2">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={option.name}
+                      onChange={(e) => {
+                        const options = [...formData.options];
+                        options[optIndex] = { ...option, name: e.target.value };
+                        setFormData({ ...formData, options });
+                      }}
+                      className={inp}
+                      placeholder="Option name (e.g. Color)"
+                    />
+                    <button
+                      type="button"
+                      className="shrink-0 px-2 text-red-600 hover:bg-red-50 rounded-md"
+                      onClick={() => {
+                        const options = formData.options.filter((_, i) => i !== optIndex);
+                        setFormData({ ...formData, options });
+                      }}
+                    >
+                      ×
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={option.values.join(', ')}
+                    onChange={(e) => {
+                      const options = [...formData.options];
+                      options[optIndex] = {
+                        ...option,
+                        values: e.target.value.split(',').map((v) => v.trim()).filter(Boolean),
+                      };
+                      setFormData({ ...formData, options });
+                    }}
+                    className={inp}
+                    placeholder="Values comma-separated (e.g. Red, Blue)"
+                  />
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="text-xs text-indigo-600 hover:text-indigo-800"
+                  onClick={() =>
+                    setFormData({
+                      ...formData,
+                      options: [...(formData.options || []), { name: '', values: [] }],
+                    })
+                  }
+                >
+                  + Add option
+                </button>
+                <button
+                  type="button"
+                  className="text-xs px-2 py-1 rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
+                  onClick={() => {
+                    const generated = generateVariantMatrix(formData.options || []);
+                    if (generated.length === 0) {
+                      toast.error('Add at least one option with values first');
+                      return;
+                    }
+                    // Preserve stock/sku/price for matching attribute sets
+                    const merged = generated.map((row) => {
+                      const match = formData.variants.find(
+                        (v) =>
+                          JSON.stringify(v.attributes) === JSON.stringify(row.attributes)
+                      );
+                      return match
+                        ? {
+                            ...row,
+                            _id: match._id,
+                            sku: match.sku || row.sku,
+                            stock: match.stock,
+                            basePrice: match.basePrice,
+                            isActive: match.isActive,
+                          }
+                        : row;
+                    });
+                    setFormData({ ...formData, variants: merged });
+                    toast.success(`Generated ${merged.length} variants`);
+                  }}
+                >
+                  Generate SKU matrix
+                </button>
+                {formData.variants.length > 0 && (
+                  <button
+                    type="button"
+                    className="text-xs text-red-600 hover:text-red-800"
+                    onClick={() => setFormData({ ...formData, options: [], variants: [] })}
+                  >
+                    Clear variants
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {formData.variants.length > 0 && (
+              <div className="overflow-x-auto border border-gray-100 rounded-md">
+                <table className="min-w-full text-xs">
+                  <thead className="bg-gray-50 text-gray-600">
+                    <tr>
+                      <th className="text-left px-2 py-2">SKU</th>
+                      <th className="text-left px-2 py-2">Attributes</th>
+                      <th className="text-left px-2 py-2">Price override</th>
+                      <th className="text-left px-2 py-2">Stock</th>
+                      <th className="text-left px-2 py-2">Active</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {formData.variants.map((variant, index) => (
+                      <tr key={variant._id || index} className="border-t border-gray-100">
+                        <td className="px-2 py-1.5">
+                          <input
+                            type="text"
+                            value={variant.sku}
+                            onChange={(e) => {
+                              const variants = [...formData.variants];
+                              variants[index] = { ...variant, sku: e.target.value };
+                              setFormData({ ...formData, variants });
+                            }}
+                            className={inp}
+                          />
+                        </td>
+                        <td className="px-2 py-1.5 text-gray-600 whitespace-nowrap">
+                          {Object.entries(variant.attributes || {})
+                            .map(([k, v]) => `${k}: ${v}`)
+                            .join(' · ') || '—'}
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            placeholder="Default"
+                            value={variant.basePrice === '' || variant.basePrice == null ? '' : variant.basePrice}
+                            onChange={(e) => {
+                              const variants = [...formData.variants];
+                              const raw = e.target.value;
+                              variants[index] = {
+                                ...variant,
+                                basePrice: raw === '' ? '' : parseFloat(raw),
+                              };
+                              setFormData({ ...formData, variants });
+                            }}
+                            className={inp}
+                          />
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <input
+                            type="number"
+                            min="0"
+                            value={variant.stock}
+                            onChange={(e) => {
+                              const variants = [...formData.variants];
+                              variants[index] = {
+                                ...variant,
+                                stock: parseInt(e.target.value, 10) || 0,
+                              };
+                              setFormData({ ...formData, variants });
+                            }}
+                            className={inp}
+                          />
+                        </td>
+                        <td className="px-2 py-1.5">
+                          <input
+                            type="checkbox"
+                            checked={variant.isActive}
+                            onChange={(e) => {
+                              const variants = [...formData.variants];
+                              variants[index] = { ...variant, isActive: e.target.checked };
+                              setFormData({ ...formData, variants });
+                            }}
+                          />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {errors.variants && <p className="mt-1 text-xs text-red-600">{errors.variants}</p>}
           </section>
 
           <section>

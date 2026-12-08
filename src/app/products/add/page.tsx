@@ -21,6 +21,8 @@ const defaultFormData: ProductFormData = {
   features: [],
   specifications: [],
   tags: [],
+  options: [],
+  variants: [],
   shippingInfo: {
     weight: 0,
     dimensions: {
@@ -57,7 +59,13 @@ export default function AddProductPage() {
     if (!formData.brand.trim()) newErrors.brand = 'Brand is required';
 
     if (formData.basePrice <= 0) newErrors.basePrice = 'Base price must be greater than 0';
-    if (formData.stock < 0) newErrors.stock = 'Stock cannot be negative';
+    if (formData.variants.length === 0 && formData.stock < 0) {
+      newErrors.stock = 'Stock cannot be negative';
+    }
+    if (formData.variants.length > 0) {
+      const bad = formData.variants.some((v) => !v.sku.trim() || v.stock < 0);
+      if (bad) newErrors.variants = 'Each variant needs a SKU and non-negative stock';
+    }
     if (formData.minimumOrderQuantity < 1) {
       newErrors.minimumOrderQuantity = 'Minimum order quantity must be at least 1';
     }
@@ -136,6 +144,28 @@ export default function AddProductPage() {
         features: formData.features.filter(f => f.key.trim() && f.value.trim()),
         specifications: formData.specifications.filter(s => s.key.trim() && s.value.trim()),
         tags: formData.tags.filter(tag => tag.trim()),
+        options: (formData.options || [])
+          .map((o) => ({
+            name: o.name.trim(),
+            values: (o.values || []).map((v) => v.trim()).filter(Boolean),
+          }))
+          .filter((o) => o.name && o.values.length > 0),
+        variants: (formData.variants || []).map((v) => ({
+          ...(v._id ? { _id: v._id } : {}),
+          sku: v.sku.trim(),
+          attributes: v.attributes || {},
+          stock: Number(v.stock) || 0,
+          isActive: v.isActive !== false,
+          ...(v.basePrice !== '' && v.basePrice != null && Number(v.basePrice) > 0
+            ? { basePrice: Number(v.basePrice) }
+            : {}),
+        })),
+        stock:
+          formData.variants.length > 0
+            ? formData.variants
+                .filter((v) => v.isActive)
+                .reduce((sum, v) => sum + (Number(v.stock) || 0), 0)
+            : formData.stock,
         returnPolicy: {
           ...formData.returnPolicy,
           returnConditions: formData.returnPolicy.returnConditions.filter(c => c.trim()),
