@@ -24,7 +24,8 @@ export default function VendorVerifyPhonePage() {
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/varify-phone/send`, {
                 method: 'POST',
-                credentials: 'include',`n                headers: {
+                credentials: 'include',
+                headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ phone: formData.phone }),
@@ -53,7 +54,8 @@ export default function VendorVerifyPhonePage() {
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/varify-phone/varify`, {
                 method: 'POST',
-                credentials: 'include',`n                headers: {
+                credentials: 'include',
+                headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ phone: formData.phone, otp: formData.otp }),

@@ -99,7 +99,8 @@ export default function AddProductPage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/upload-image`, {
         method: 'POST',
-        credentials: 'include',`n                headers: {
+        credentials: 'include',
+                headers: {
           'Authorization': `Bearer ${token}`,
         },
         body: formData,
@@ -179,7 +180,8 @@ export default function AddProductPage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/create`, {
         method: 'POST',
-        credentials: 'include',`n                headers: {
+        credentials: 'include',
+                headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },

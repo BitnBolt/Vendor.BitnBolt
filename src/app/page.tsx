@@ -41,7 +41,8 @@ export default function DashboardPage() {
         }
 
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/session`, {
-          credentials: 'include',`n                headers: {
+          credentials: 'include',
+                headers: {
             Authorization: `Bearer ${token}`,
           },
         });
@@ -62,13 +63,16 @@ export default function DashboardPage() {
 
         const [lowRes, ordersRes, analyticsRes] = await Promise.all([
           fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/low-stock?threshold=5`, {
-            credentials: 'include',`n                headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include',
+                headers: { Authorization: `Bearer ${token}` },
           }),
           fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/orders?limit=100`, {
-            credentials: 'include',`n                headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include',
+                headers: { Authorization: `Bearer ${token}` },
           }),
           fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/analytics/summary?range=30d`, {
-            credentials: 'include',`n                headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include',
+                headers: { Authorization: `Bearer ${token}` },
           }),
         ]);
 

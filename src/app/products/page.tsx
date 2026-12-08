@@ -118,7 +118,8 @@ function ProductsContent() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/${productId}/toggle-publish`, {
         method: 'POST',
-        credentials: 'include',`n                headers: {
+        credentials: 'include',
+                headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
@@ -149,7 +150,8 @@ function ProductsContent() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/${productId}/delete`, {
         method: 'DELETE',
-        credentials: 'include',`n                headers: {
+        credentials: 'include',
+                headers: {
           'Authorization': `Bearer ${token}`,
         },
       });

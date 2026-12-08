@@ -91,7 +91,8 @@ export default function ProductFormSteps({
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/upload-image`, {
         method: 'POST',
-        credentials: 'include',`n                headers: {
+        credentials: 'include',
+                headers: {
           Authorization: `Bearer ${token}`,
         },
         body: imageFormData,

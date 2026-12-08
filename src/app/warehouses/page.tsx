@@ -55,7 +55,8 @@ export default function WarehousesPage() {
       }
 
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/session`, {
-        credentials: 'include',`n                headers: {
+        credentials: 'include',
+                headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
@@ -91,7 +92,8 @@ export default function WarehousesPage() {
     try {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/warehouses`, {
-        credentials: 'include',`n                headers: {
+        credentials: 'include',
+                headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
@@ -139,7 +141,8 @@ export default function WarehousesPage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/warehouses`, {
         method: 'POST',
-        credentials: 'include',`n                headers: {
+        credentials: 'include',
+                headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
