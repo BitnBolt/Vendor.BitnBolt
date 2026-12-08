@@ -1,8 +1,18 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+
 export default function SettingsPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace('/profile');
+  }, [router]);
+
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">Settings</h1>
-      <p>This is the Settings page. Dummy content goes here.</p>
+    <div className="p-8 text-sm text-gray-600">
+      Redirecting to Profile…
     </div>
   );
-} 
+}

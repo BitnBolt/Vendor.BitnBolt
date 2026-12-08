@@ -101,7 +101,7 @@ export default function ProductDetailsPage() {
 
     try {
       const token = localStorage.getItem('vendorToken');
-      const response = await fetch(`/api/vendor/products/${params.id}/delete`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/${params.id}/delete`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -125,7 +125,7 @@ export default function ProductDetailsPage() {
 
     try {
       const token = localStorage.getItem('vendorToken');
-      const response = await fetch(`/api/vendor/products/${params.id}/toggle-publish`, {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/${params.id}/toggle-publish`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

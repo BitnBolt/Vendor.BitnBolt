@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { FaHome, FaBoxOpen, FaTruck, FaChartBar, FaCreditCard, FaUsers, FaBuilding, FaCog, FaShoppingBag, FaBars, FaUser, FaSignOutAlt } from "react-icons/fa";
-import { signOut } from "next-auth/react";
+import { FaHome, FaBoxOpen, FaChartBar, FaCreditCard, FaUsers, FaBuilding, FaShoppingBag, FaBars, FaUser, FaSignOutAlt } from "react-icons/fa";
+import { useRouter } from "next/navigation";
 
 const sidebarLinks = [
   {
@@ -17,12 +17,6 @@ const sidebarLinks = [
     icon: <FaShoppingBag size={18} />,
     label: "Orders",
     isActive: (pathname: string) => pathname.startsWith("/orders"),
-  },
-  {
-    href: "/delivery",
-    icon: <FaTruck size={18} />,
-    label: "Delivery",
-    isActive: (pathname: string) => pathname.startsWith("/delivery"),
   },
   {
     href: "/products",
@@ -61,17 +55,18 @@ const sidebarLinks = [
     label: "Warehouses",
     isActive: (pathname: string) => pathname.startsWith("/warehouses"),
   },
-  {
-    href: "/settings",
-    icon: <FaCog size={18} />,
-    label: "Settings",
-    isActive: (pathname: string) => pathname.startsWith("/settings"),
-  },
 ];
 
 export default function SidebarLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const handleLogout = () => {
+    localStorage.removeItem('vendorToken');
+    router.push('/auth/signin');
+  };
+
   return (
     <div className="flex min-h-screen">
       {/* Sidebar */}
@@ -96,7 +91,7 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
             />
           ))}
           <button
-            onClick={() => signOut({ callbackUrl: '/auth/signin' })}
+            onClick={handleLogout}
             className="mt-auto flex items-center gap-3 px-3 py-2 rounded-lg transition-colors group hover:bg-red-600 hover:text-white text-gray-200 w-full"
           >
             <span className="text-lg group-hover:text-white"><FaSignOutAlt size={18} /></span>
