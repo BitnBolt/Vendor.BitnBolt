@@ -1,7 +1,13 @@
 import Image from 'next/image';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { generateVariantMatrix, ProductFormData, ProductFormErrors } from './types';
+
+type CategoryNode = {
+  _id: string;
+  name: string;
+  children: CategoryNode[];
+};
 
 const inp =
   'w-full px-2.5 py-1.5 text-sm border border-gray-200 rounded-md focus:ring-2 focus:ring-indigo-500 focus:border-transparent';
@@ -28,7 +34,26 @@ export default function ProductFormSteps({
   isUploading = false,
 }: StepsProps) {
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [categoryTree, setCategoryTree] = useState<CategoryNode[]>([]);
   const busilyUploading = isUploading || uploadingImage;
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/categories`);
+        const data = await res.json();
+        if (res.ok) setCategoryTree(data.tree || []);
+      } catch {
+        /* keep empty — falls back to free text only if tree missing */
+      }
+    })();
+  }, []);
+
+  const selectedParent = useMemo(
+    () => categoryTree.find((c) => c.name === formData.category) || null,
+    [categoryTree, formData.category]
+  );
+  const subOptions = selectedParent?.children || [];
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, index?: number) => {
     const file = e.target.files?.[0];
@@ -127,24 +152,61 @@ export default function ProductFormSteps({
               </div>
               <div>
                 <label className={lbl}>Category *</label>
-                <input
-                  type="text"
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className={inp}
-                  placeholder="Category"
-                />
+                {categoryTree.length > 0 ? (
+                  <select
+                    value={formData.category}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        category: e.target.value,
+                        subCategory: '',
+                      })
+                    }
+                    className={inp}
+                  >
+                    <option value="">Select category</option>
+                    {categoryTree.map((cat) => (
+                      <option key={cat._id} value={cat.name}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    className={inp}
+                    placeholder="Category"
+                  />
+                )}
                 {errors.category && <p className="mt-0.5 text-xs text-red-600">{errors.category}</p>}
               </div>
               <div>
                 <label className={lbl}>Sub category</label>
-                <input
-                  type="text"
-                  value={formData.subCategory}
-                  onChange={(e) => setFormData({ ...formData, subCategory: e.target.value })}
-                  className={inp}
-                  placeholder="Optional"
-                />
+                {categoryTree.length > 0 ? (
+                  <select
+                    value={formData.subCategory || ''}
+                    onChange={(e) => setFormData({ ...formData, subCategory: e.target.value })}
+                    className={inp}
+                    disabled={!formData.category}
+                  >
+                    <option value="">Optional</option>
+                    {subOptions.map((sub) => (
+                      <option key={sub._id} value={sub.name}>
+                        {sub.name}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <input
+                    type="text"
+                    value={formData.subCategory}
+                    onChange={(e) => setFormData({ ...formData, subCategory: e.target.value })}
+                    className={inp}
+                    placeholder="Optional"
+                  />
+                )}
               </div>
               <div className="sm:col-span-2">
                 <label className={lbl}>Brand *</label>
