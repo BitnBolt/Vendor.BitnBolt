@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -55,7 +55,7 @@ export default function WarehousesPage() {
       }
 
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/session`, {
-        headers: {
+        credentials: 'include',`n                headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
@@ -91,7 +91,7 @@ export default function WarehousesPage() {
     try {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/warehouses`, {
-        headers: {
+        credentials: 'include',`n                headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
@@ -139,7 +139,7 @@ export default function WarehousesPage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/warehouses`, {
         method: 'POST',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },

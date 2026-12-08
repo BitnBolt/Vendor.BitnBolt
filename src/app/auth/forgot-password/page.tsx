@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -28,7 +28,7 @@ export default function VendorForgotPasswordPage() {
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/forgot-password/send-otp`, {
                 method: 'POST',
-                headers: {
+                credentials: 'include',`n                headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ email: formData.email }),
@@ -57,7 +57,7 @@ export default function VendorForgotPasswordPage() {
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/forgot-password/verify-otp`, {
                 method: 'POST',
-                headers: {
+                credentials: 'include',`n                headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ email: formData.email, otp: formData.otp }),
@@ -92,7 +92,7 @@ export default function VendorForgotPasswordPage() {
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/forgot-password/reset`, {
                 method: 'POST',
-                headers: {
+                credentials: 'include',`n                headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ 

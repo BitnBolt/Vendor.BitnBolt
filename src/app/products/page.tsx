@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState, useCallback, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -118,7 +118,7 @@ function ProductsContent() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/${productId}/toggle-publish`, {
         method: 'POST',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
@@ -149,7 +149,7 @@ function ProductsContent() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/${productId}/delete`, {
         method: 'DELETE',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Authorization': `Bearer ${token}`,
         },
       });

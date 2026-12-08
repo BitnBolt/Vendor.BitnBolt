@@ -36,6 +36,7 @@ function VerifyEmailContent() {
       try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/varify-email/varify?token=${token}`, {
           method: 'GET',
+          credentials: 'include',
         });
 
         const data = await response.json();

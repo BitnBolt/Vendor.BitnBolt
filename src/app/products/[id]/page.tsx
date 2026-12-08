@@ -64,6 +64,7 @@ export default function ProductDetailsPage() {
         }
 
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/${params.id}`, {
+          credentials: 'include',
           headers: {
             'Authorization': `Bearer ${token}`,
           },
@@ -103,6 +104,7 @@ export default function ProductDetailsPage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/${params.id}/delete`, {
         method: 'DELETE',
+        credentials: 'include',
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -127,6 +129,7 @@ export default function ProductDetailsPage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/${params.id}/toggle-publish`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Authorization': `Bearer ${token}`,
         },

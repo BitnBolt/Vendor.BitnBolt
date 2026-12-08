@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -41,7 +41,7 @@ export default function DashboardPage() {
         }
 
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/session`, {
-          headers: {
+          credentials: 'include',`n                headers: {
             Authorization: `Bearer ${token}`,
           },
         });
@@ -62,13 +62,13 @@ export default function DashboardPage() {
 
         const [lowRes, ordersRes, analyticsRes] = await Promise.all([
           fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/low-stock?threshold=5`, {
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include',`n                headers: { Authorization: `Bearer ${token}` },
           }),
           fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/orders?limit=100`, {
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include',`n                headers: { Authorization: `Bearer ${token}` },
           }),
           fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/analytics/summary?range=30d`, {
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: 'include',`n                headers: { Authorization: `Bearer ${token}` },
           }),
         ]);
 

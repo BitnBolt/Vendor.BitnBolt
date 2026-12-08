@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -76,7 +76,7 @@ export default function ProfilePage() {
         }
 
         const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/session`, {
-          headers: {
+          credentials: 'include',`n                headers: {
             'Authorization': `Bearer ${token}`,
           },
         });
@@ -124,7 +124,7 @@ export default function ProfilePage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/profile`, {
         method: 'PUT',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
@@ -149,7 +149,7 @@ export default function ProfilePage() {
         setIsEditing(false);
         // Refresh vendor data
         const sessionResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/session`, {
-          headers: {
+          credentials: 'include',`n                headers: {
             'Authorization': `Bearer ${token}`,
           },
         });
@@ -203,7 +203,7 @@ export default function ProfilePage() {
       formData.append('image', file);
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/profile/image`, {
         method: 'PUT',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Authorization': `Bearer ${token}`,
         },
         body: formData,
@@ -231,7 +231,7 @@ export default function ProfilePage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/profile/image`, {
         method: 'DELETE',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Authorization': `Bearer ${token}`,
         },
       });
@@ -268,7 +268,7 @@ export default function ProfilePage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/varify-email/send`, {
         method: 'POST',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
@@ -298,7 +298,7 @@ export default function ProfilePage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/varify-phone/send`, {
         method: 'POST',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
@@ -333,7 +333,7 @@ export default function ProfilePage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/varify-phone/varify`, {
         method: 'POST',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
@@ -348,7 +348,7 @@ export default function ProfilePage() {
         setPhoneOTP('');
         // Refresh vendor data
         const sessionResponse = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/session`, {
-          headers: {
+          credentials: 'include',`n                headers: {
             'Authorization': `Bearer ${token}`,
           },
         });

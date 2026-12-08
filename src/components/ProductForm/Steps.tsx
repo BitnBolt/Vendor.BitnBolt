@@ -1,4 +1,4 @@
-import Image from 'next/image';
+﻿import Image from 'next/image';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { generateVariantMatrix, ProductFormData, ProductFormErrors } from './types';
@@ -91,7 +91,7 @@ export default function ProductFormSteps({
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/upload-image`, {
         method: 'POST',
-        headers: {
+        credentials: 'include',`n                headers: {
           Authorization: `Bearer ${token}`,
         },
         body: imageFormData,

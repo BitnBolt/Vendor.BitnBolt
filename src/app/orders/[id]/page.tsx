@@ -184,6 +184,8 @@ export default function OrderDetailPage() {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
+      
+        credentials: 'include',
       });
       
       if (!res.ok) {
@@ -232,6 +234,8 @@ export default function OrderDetailPage() {
           status: newStatus,
           comment: `Status updated to ${newStatus} by vendor`
         }),
+      
+        credentials: 'include',
       });
 
       if (!res.ok) {
@@ -274,7 +278,9 @@ export default function OrderDetailPage() {
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({ action }),
-        }
+        
+        credentials: 'include',
+      }
       );
 
       if (!res.ok) {
@@ -312,6 +318,8 @@ export default function OrderDetailPage() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
+      
+        credentials: 'include',
       });
 
       if (!res.ok) {
@@ -350,6 +358,8 @@ export default function OrderDetailPage() {
         headers: { 
           'Authorization': `Bearer ${token}`,
         },
+      
+        credentials: 'include',
       });
 
       if (!res.ok) {
@@ -402,6 +412,8 @@ export default function OrderDetailPage() {
           'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({ courierId: selectedCourier }),
+      
+        credentials: 'include',
       });
 
       if (!res.ok) {
@@ -443,6 +455,8 @@ export default function OrderDetailPage() {
         headers: { 
           'Authorization': `Bearer ${token}`,
         },
+      
+        credentials: 'include',
       });
 
       if (!res.ok) {

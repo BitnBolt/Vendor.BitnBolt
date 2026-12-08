@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -99,7 +99,7 @@ export default function AddProductPage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/upload-image`, {
         method: 'POST',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Authorization': `Bearer ${token}`,
         },
         body: formData,
@@ -179,7 +179,7 @@ export default function AddProductPage() {
       const token = localStorage.getItem('vendorToken');
       const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/products/create`, {
         method: 'POST',
-        headers: {
+        credentials: 'include',`n                headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },

@@ -23,7 +23,9 @@ function VendorVerifyEmailContent() {
                     return;
                 }
 
-                const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/varify-email/varify?token=${token}`);
+                const response = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/varify-email/varify?token=${token}`, {
+                    credentials: 'include'
+                });
                 const data = await response.json();
 
                 if (response.ok) {

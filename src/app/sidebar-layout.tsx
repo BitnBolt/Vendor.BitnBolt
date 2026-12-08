@@ -68,7 +68,15 @@ export default function SidebarLayout({ children }: { children: React.ReactNode 
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/vendor/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch {
+      // ignore network errors
+    }
     try {
       localStorage.removeItem('vendorToken');
       sessionStorage.removeItem('vendorToken');
